@@ -38,8 +38,9 @@
 | `src/utils/task-progress.ts`（`parseTaskLines`） | 移植上游 #2228 的解析部分：換行的任務併成一筆描述（不含上游的任務行號與 docs-lab 文字，fork 尚無該功能）；任務行規則運算式照上游放寬（`1.`／`+`、`[~]` 等未知標記算未完成），避免 archive 對未完成工作顯示「Complete」 |
 | `src/utils/spinner.ts`（`createSpinner`） | 所有 ora spinner（status、instructions、new change、templates、init、update、schema、completion）在終端回報 0 欄時關掉動畫、改印純文字；ora 的 `clear()` 在 0 欄會無限迴圈。`validate` 沿用自己的 `canRenderSpinner` 判斷 |
 | `.cursor/rules/no-upstream-pr.mdc` | Cursor IDE 機械防線（強制鎖定 SanHsien repo，防止誤開上游 PR） |
+| `src/core/templates/workflows/{explore,apply-change,archive-change,continue-change,sync-specs,update-change,verify-change}.ts`（連帶生成的 `skills/openspec-*/SKILL.md` 與 parity hash） | 2026-11-22 提示詞稽核：explore 刪「Think deeply.」、把三條「Don't rush／Don't fake understanding」併成正面陳述；6 個 workflow 的「you MUST prompt for available changes」改成平常語氣。流程與同意閘不變，見 `docs/DECISIONS.md` 2026-11-22 |
 
-產品程式碼在 `src/` 底下，以上游為準。
+產品程式碼在 `src/` 底下，以上游為準；上表列出的檔案除外。
 
 ## 分支與 remote
 

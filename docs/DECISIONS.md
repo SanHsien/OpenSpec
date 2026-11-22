@@ -1284,3 +1284,11 @@ glob 與 minimatch 必須同步升：舊 glob 搭配 minimatch 11 會讓萬用�
 ### 水位
 
 commit 維持 `0c737dc1`；PR 水位 `#2287`→`#2290`；Issue 水位 `#2288`→`#2291`；日期 `2026-11-21`；`monitored` 由 11 筆增為 12 筆（新增 #2290，`9416b0d`／open）。水位只表示已讀取並有結論，延後項目仍待重看條件成立。
+
+## 2026-11-22：workflow 模板的提示詞稽核小修
+
+- **`explore.ts`**：刪掉「Think deeply.」（思考深度由模型的 effort 設定決定，不靠一句 prose）；「Patient - Don't rush to conclusions」改成「Let the shape of the problem emerge before settling on a conclusion」；Guardrails 的「Don't fake understanding」「Don't rush」兩條說的是同一件事，併成「Dig into what's unclear - Investigate or ask before building on something you don't understand」。skill 與 command 兩份內容都改。
+- **`apply-change`／`archive-change`／`continue-change`／`sync-specs`／`update-change`／`verify-change`.ts**：11 處「If vague or ambiguous you MUST prompt for available changes.」改成「If it is vague or ambiguous, ask the user to choose from the available changes.」，要求不變，只拿掉喊話語氣。
+- **保留**：explore 的「IMPORTANT: … not implementing」寫入同意閘、bulk-archive 的「Do NOT auto-select」、verify 的 CRITICAL／WARNING／SUGGESTION 嚴重度標籤、release-openspec 那串附理由的 Never。
+- **刻意不改**：`.agents/skills/*`（上游 #2241 已刪、fork 保留）留給上游同步時一起決定；explore 的「What You Might Do」段只是冗長，不是錯誤。
+- **生成物**：`pnpm build && pnpm generate:skills && pnpm regen:parity-hashes` 重新產生 `skills/openspec-*/SKILL.md` 與 `test/core/templates/skill-templates-parity.test.ts` 的 hash，一起提交。這些模板上游改得勤，同步時會出現衝突，以上游新文字為底再重套這兩類改寫。
