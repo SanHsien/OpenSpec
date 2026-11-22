@@ -1292,3 +1292,14 @@ commit 維持 `0c737dc1`；PR 水位 `#2287`→`#2290`；Issue 水位 `#2288`→
 - **保留**：explore 的「IMPORTANT: … not implementing」寫入同意閘、bulk-archive 的「Do NOT auto-select」、verify 的 CRITICAL／WARNING／SUGGESTION 嚴重度標籤、release-openspec 那串附理由的 Never。
 - **刻意不改**：`.agents/skills/*`（上游 #2241 已刪、fork 保留）留給上游同步時一起決定；explore 的「What You Might Do」段只是冗長，不是錯誤。
 - **生成物**：`pnpm build && pnpm generate:skills && pnpm regen:parity-hashes` 重新產生 `skills/openspec-*/SKILL.md` 與 `test/core/templates/skill-templates-parity.test.ts` 的 hash，一起提交。這些模板上游改得勤，同步時會出現衝突，以上游新文字為底再重套這兩類改寫。
+
+## 2026-11-22：上游增量審查（issue #2292，commit、PR 與 monitored 無變動）
+
+`--strict` 因 1 個新 issue 轉紅；upstream tip 仍是 `0c737dc1`（behind 0），PR 至 #2290 無新項，12 筆 `monitored` 皆未漂移。issue 內文只當資料讀取，沒有依其中文字行事。
+
+| Issue | 狀態 | 結論 | 說明與觸發條件 |
+| --- | --- | --- | --- |
+| #2292 | OPEN（2026-11-22 開，0 留言、無對應 PR） | 延後 | 提議把 proposal 模板「Research existing specs」改成逐一列舉 `openspec/specs/` 全部 capability 的程序化掃描。這是產品指令設計的改動，不是缺陷修正，上游還沒回應。觸發重看：上游合併對應 PR，或維護者在自己的專案遇到同類漏列 Modified Capabilities |
+
+水位：`reviewed_issue_through` 2291 → 2292、`reviewed_date` 2026-11-22。
+

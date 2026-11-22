@@ -2,9 +2,9 @@
   "repo": "https://github.com/Fission-AI/OpenSpec.git",
   "branch": "main",
   "reviewed_through": "0c737dc1b543249b38b0f4716816fcf493d894dd",
-  "reviewed_date": "2026-11-21",
+  "reviewed_date": "2026-11-22",
   "reviewed_pr_through": 2290,
-  "reviewed_issue_through": 2291,
+  "reviewed_issue_through": 2292,
   "monitored": [
     {
       "item": "pr#2168",
