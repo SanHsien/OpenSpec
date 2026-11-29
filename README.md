@@ -124,3 +124,7 @@ OpenSpec 支援主流 AI 工具之 Slash Commands 與 Workflows：
 ## 授權條款
 
 本專案採用 [MIT License](LICENSE)。原始專案版權由 OpenSpec Contributors 所有。
+
+---
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/SanHsien)
