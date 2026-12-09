@@ -1307,3 +1307,7 @@ commit 維持 `0c737dc1`；PR 水位 `#2287`→`#2290`；Issue 水位 `#2288`→
 ## 2026-12-09：cross-spawn 7.1.1 override（Security workflow 轉紅）
 
 `Security` workflow 的 `pnpm audit --prod --audit-level high`（根）與 `--dir website` 在 2026-12-07 排程轉紅：新公告 GHSA-ghv9-86vm-4v8m（critical，<7.1.0）、GHSA-m6qr-m48x-3xhh、GHSA-w3gc-668g-rf8f（high，<7.1.1）影響鎖檔內的 `cross-spawn@7.0.6`（經 `@changesets/cli`／`@modelcontextprotocol/sdk` 等傳遞）。兩份 `pnpm-workspace.yaml` 各加 `cross-spawn@<7.1.1: '>=7.1.1 <8'` override，鎖檔以 pnpm 10.34.5（與 CI 同版）重產，`cross-spawn` 解析為 7.1.2；三條 audit 指令回 exit 0（根目錄剩 1 個 low，不在門檻內）。只動 fork 的 override 與鎖檔，沒有改上游檔案內容。移除條件：`pnpm why cross-spawn` 顯示傳遞相依都 >=7.1.1。
+
+## 2026-12-09：cross-spawn 執行期依賴下限提到 ^7.1.2（#35–#37，1 嚴重 2 高）
+
+`package.json` 的 `dependencies.cross-spawn` 原本釘 `7.0.6`。`pnpm.overrides`（`cross-spawn@<7.1.1` → `>=7.1.1 <8`，12-09 早先已推）只改我們自己安裝的樹，**發佈出去的套件**仍宣告 7.0.6，使用者 `npm i` 會裝到有弱點的版本，Dependabot 也因此仍開著。改成 `^7.1.2`，鎖檔 specifier 同步。驗證：`pnpm install --frozen-lockfile`、`pnpm run build` 通過；`pnpm test` 4718 項通過、整套並行時 4 個檔案 8 項逾時／EBUSY（`package-install-scripts`、`artifact-workflow`、`store-references`、`store-root-selection`），單獨重跑 138/138 通過。minimatch（#34，低）已有 Dependabot PR #9。

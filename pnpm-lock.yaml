@@ -34,7 +34,7 @@ importers:
         specifier: ^14.0.0
         version: 14.0.3
       cross-spawn:
-        specifier: '>=7.1.1 <8'
+        specifier: ^7.1.2
         version: 7.1.2
       diff:
         specifier: ^9.0.0
