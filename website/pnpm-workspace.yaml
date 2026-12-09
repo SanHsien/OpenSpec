@@ -16,6 +16,10 @@ overrides:
   compression@<1.8.2: '>=1.8.2 <2'
   fast-uri@<3.1.9: ^3.1.9
   source-map-js@<1.2.2: '>=1.2.2 <2'
+  # GHSA-ghv9-86vm-4v8m / GHSA-m6qr-m48x-3xhh / GHSA-w3gc-668g-rf8f — cross-spawn Windows command/argument
+  # injection (<7.1.1). Transitive via @changesets/cli / @modelcontextprotocol/sdk. Remove once the transitive
+  # cross-spawn is >=7.1.1 everywhere (check: pnpm why cross-spawn).
+  cross-spawn@<7.1.1: '>=7.1.1 <8'
   # GHSA-2v37-7h3g-55p8 / CVE-2026-67213 — nanoid infinite loop on size=0. Build-time
   # only (transitive via postcss); this is a statically exported site with no server
   # runtime. Remove once transitive nanoid is >=3.3.17 (check: pnpm why nanoid).
