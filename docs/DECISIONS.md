@@ -1311,3 +1311,8 @@ commit 維持 `0c737dc1`；PR 水位 `#2287`→`#2290`；Issue 水位 `#2288`→
 ## 2026-12-09：cross-spawn 執行期依賴下限提到 ^7.1.2（#35–#37，1 嚴重 2 高）
 
 `package.json` 的 `dependencies.cross-spawn` 原本釘 `7.0.6`。`pnpm.overrides`（`cross-spawn@<7.1.1` → `>=7.1.1 <8`，12-09 早先已推）只改我們自己安裝的樹，**發佈出去的套件**仍宣告 7.0.6，使用者 `npm i` 會裝到有弱點的版本，Dependabot 也因此仍開著。改成 `^7.1.2`，鎖檔 specifier 同步。驗證：`pnpm install --frozen-lockfile`、`pnpm run build` 通過；`pnpm test` 4718 項通過、整套並行時 4 個檔案 8 項逾時／EBUSY（`package-install-scripts`、`artifact-workflow`、`store-references`、`store-root-selection`），單獨重跑 138/138 通過。minimatch（#34，低）已有 Dependabot PR #9。
+
+## 2026-12-09：CodeQL 告警 #27、#28 駁回
+
+- **#27（`test/core/shared/command-removal.test.ts`，`used in tests`）**：單元測試在 `os.tmpdir()` 下建 pid 後綴的夾具、`finally` 刪除，用來驗絕對路徑的 adapter；不是發佈程式碼。
+- **#28（`src/core/shared/command-removal.ts:135`，`won't fix`）**：上游程式碼。檢查到讀取之間的窗口，程式在 `unlink` 前已重新 `stat`、有變動就保留檔案（註解在 185–195 行）；`unlink` 對符號連結只刪連結、不會刪到目標。要利用得先有使用者專案目錄的寫入權。列為 fork 分歧風險，上游若改這段再重新評估。
