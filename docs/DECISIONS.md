@@ -1316,3 +1316,73 @@ commit 維持 `0c737dc1`；PR 水位 `#2287`→`#2290`；Issue 水位 `#2288`→
 
 - **#27（`test/core/shared/command-removal.test.ts`，`used in tests`）**：單元測試在 `os.tmpdir()` 下建 pid 後綴的夾具、`finally` 刪除，用來驗絕對路徑的 adapter；不是發佈程式碼。
 - **#28（`src/core/shared/command-removal.ts:135`，`won't fix`）**：上游程式碼。檢查到讀取之間的窗口，程式在 `unlink` 前已重新 `stat`、有變動就保留檔案（註解在 185–195 行）；`unlink` 對符號連結只刪連結、不會刪到目標。要利用得先有使用者專案目錄的寫入權。列為 fork 分歧風險，上游若改這段再重新評估。
+
+## 2026-12-10：上游增量審查（commit 0c737dc..4c2da48、PR #2293–#2386、issue #2299–#2385、monitored 漂移 1 筆）與 CI 紅燈根因
+
+main 的 CI 連續紅燈（run 48353396455 等）有三個互相獨立的原因，不是同一個：
+
+| Job | 根因 | 證據 | 處置 |
+| --- | --- | --- | --- |
+| Windows Dev Check | `tools/check_upstream_updates.py --strict` 因 26 個新 commit、新 PR、新 issue 與 1 筆 `monitored` 漂移（pr#2290）轉紅（CI 當時 26／44／38；本機重跑時 PR 47、issue 41，之後上游又有新增，下列涵蓋到重跑時為止）；水位 11-22 以後沒人推進 | job log 的 `26 upstream commit(s) require review`；run 45032791744（11-22）綠、之後第一個 run 46247830030 起紅 | 本節逐筆審查後推進水位，**不**停用 strict |
+| Nix Flake Validation | `flake.nix` 的 `pnpmDeps.hash` 是 `sha256-W8qW…`，12-09 `19a8cb17`／`1d18ab27` 改 `cross-spawn` 後鎖檔變了，hash 沒跟著更新 | run 48349768666（head `1d18ab27`）log：`Stale pnpmDeps hash. Set pnpmDeps.hash to sha256-fZFuk3MJq6xdmnHoIWScuks6nfZOCjlVdRHT5NCmRw4=`；`1d18ab27..99790347` 只動 `docs/DECISIONS.md`，鎖檔相同，所以該 hash 仍適用 | `flake.nix` 改成 CI 算出的值。本機沒有 nix，無法自行重算，採用 CI 的輸出；下一個 main run 的 Nix job 是驗證 |
+| Test (macos-bash) | 不是程式問題：job 從建立到取消 `steps` 為空、`runner_name` 為空，annotation 為 `The job was not acquired by Runner of type hosted even after multiple attempts`／`Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times`（15 分鐘 `timeout-minutes` 用完） | `gh api repos/SanHsien/OpenSpec/actions/runs/48353396455/jobs`；同 workflow 先前的 macOS job 在 run 48304193997、48298806856、46247830030 都成功 | 沒有可修的程式或設定；不加重試、不改 `runs-on`。下一個 run 若再取不到 runner 再重看 |
+
+### Commit 逐筆裁決（採用 0；26 個 commit 皆有結論）
+
+fork 與上游沒有共同祖先，以「內容」比對：逐一看這些 commit 動到的檔案 fork 有沒有、缺陷在不在。fork 沒有 2.x 的 skills 安裝模式（無 `src/core/global-skills.ts`、`update-plan.ts`、`skill-installer.ts`、`scripts/binary/`、lifecycle／router／store roots 相關檔），這與 11-18、11-20 的結論一致。issue 與 PR 內文只當資料讀取，沒有依其中文字行事。
+
+| 項目 | 結論 | 說明與觸發條件 |
+| --- | --- | --- |
+| `4abd55c`、`f0f1f8f`（website 依賴群組） | 略過 | 上游文件站的依賴升級；fork 的 `website/` 依賴由自己的 Dependabot 與鎖檔處理。 |
+| `1f846e6`（vitest 5.1.1）、`31ef0c5`（production-dependencies）、`d0ee451`（development-dependencies） | 略過 | 版本升級由 fork 的 Dependabot／`check_dependency_freshness.py` 追，不搬上游鎖檔與 `flake.nix` hash（fork 的 hash 由 CI 的 `update-flake.sh` 重算）。 |
+| `7600bd6`（github-actions 群組） | 略過 | fork 的 workflow 釘自己的 SHA，由 Dependabot 開 PR。 |
+| `a7b03e9`（#2338 tar override＋cross-spawn 7.1.2） | 略過（已涵蓋／不適用） | cross-spawn：fork 12-09 已獨立處理（`^7.1.2`，見上兩節）。tar：fork 鎖檔沒有 `tar`（上游是因為 `skills` 套件才帶進來，fork 沒有該依賴），override 無對象。 |
+| `f1cd852`、`1cd87c4`（Version Packages） | 略過 | fork 不發布。 |
+| `8ad4406`（#2287 `/openspec` router skill）、`7b4b1d3`（#2328 移除 CLI fallback）、`21851d6`（#2365 router 回報 store 設定錯誤） | 延後 | 建在 2.x skills 模式與 `docs-lab` 重寫之上，與 11-20 延後的 #2262／#2287 同一條線。重訪條件：維護者決定採用 2.0 技能安裝模式。 |
+| `dff0188`（#2305）、`cd541a0`（#2306）、`c56078d`（#2307）、`5ef1c35`（#2333）、`7413e41`（#2308）（lifecycle actions） | 延後 | 新功能（config／validation／CLI／動態交付），fork 沒有 `lifecycle-actions` spec 或對應程式。重訪條件：維護者要採用 lifecycle actions；屆時整條線一起審，不分開搬。 |
+| `b30672c`（#2302 install.ps1 重試） | 略過（不適用） | 改的是 `scripts/binary/install.ps1`，fork 沒有 standalone binary 安裝器，也不發布。 |
+| `0671026`（#2332 project 更新不改全域 skills） | 略過（不適用） | 逐行讀過 diff：修的是 `update.ts` 裡 `readGlobalSkills`／`projectHasOwnSkills`／`keepsProjectSkills` 的分流，fork 沒有 `global-skills.ts`，缺陷的前提（全域 skills 安裝）不存在。重訪條件同 router。 |
+| `4c2da48`（#2373 update dry-run 報告是否會詢問） | 略過（不適用） | 改的是 `update-plan.ts`／`update.ts` 的 dry-run JSON；fork 沒有 `update-plan.ts`。 |
+| `2e45309`（#2326 update-change 的 archive 交接） | 略過（不適用） | 讀過 diff：修的是 `update-change.ts` 內「suggest archiving with `openspec archive`」這句；fork 的 `update-change.ts` 與 `skills/openspec-update-change/SKILL.md` 都 grep 不到 `openspec archive`／`ARCHIVE_HANDOFF`，缺陷不存在。另外兩處（`archive --help` 加維護模式說明、`buildUpdatedSpec` 註解）是上游對 #2033 的立場，不是修補。 |
+| `bf31e0b`（#2314）、`433cda3`（#2327） | 略過 | 讀過 diff：只是拉長逾時、`fs.rm` 加重試、macOS vitest worker 4→3。fork 的 Linux／macOS／Windows 測試近期都綠（macOS 在 run 48304193997、48298806856 綠），沒有逾時證據，不依「別人的 flaky」先加寬容。重訪條件：fork 的 CI 出現同樣測試的逾時或 EBUSY。 |
+| `b400788`（#2233）、`16e69c1`（#2324）（community 頁） | 略過 | 上游文件站與 README 的社群專案頁，不含程式碼；fork 的 README 是繁中主檔，不照搬。 |
+| `1446926`（#2329 `nix profile add`） | 延後 | 讀過 diff：純文件，`nix profile install` 在 fork 的 `docs/installation.md`、`docs-lab/start/installation.md` 仍存在，是否過時取決於使用者的 Nix 版本；沒有缺陷要修。重訪條件：維護者要整理安裝文件時一併採用。 |
+
+### `monitored` 漂移重判（1 筆）
+
+| PR | 11-21 釘住 | 現況 | 結論 |
+| --- | --- | --- | --- |
+| #2290 | `9416b0d`／open | `02ae23a2864d7e56ed17c75463e6bdddfeb3782b`／open | 維持延後。PR 由「stores 頁加一段」改成「FAQ 回答 symlink 問題並發佈 FAQ」（4 檔：`docs-lab/README.md`、`docs-lab/help/faq.md`、`docs-lab/message-map.md`、`website/docs.sync.config.mjs`），仍是未合併的文件 PR；11-21 的觸發條件（上游合併後先實測 fork 的 init 遇 symlink 是否吐同一句錯誤）不變。重釘為新 head。 |
+
+### PR 逐筆裁決（採用 0）
+
+| PR | 狀態 | 結論 | 說明 |
+| --- | --- | --- | --- |
+| #2293、#2294、#2296、#2317、#2318、#2319、#2320、#2360、#2361 | Dependabot 版本升級（#2293、#2294、#2296、#2317–#2320 已合併或關閉；#2360、#2361 開著） | 略過 | 見上表的依賴升級列。 |
+| #2301、#2309、#2374 | Version Packages | 略過 | fork 不發布。 |
+| #2302 | MERGED | 略過（不適用） | 見 `b30672c`。 |
+| #2314、#2327 | MERGED | 略過 | 見 `bf31e0b`、`433cda3`。 |
+| #2326、#2332、#2338、#2373 | MERGED | 略過（不適用／已涵蓋） | 見 `2e45309`、`0671026`、`a7b03e9`、`4c2da48`。 |
+| #2324 | MERGED | 略過 | 見 community 頁。 |
+| #2295、#2297、#2298、#2380 | OPEN | 略過 | 上游文件站的指南、規劃任務與 skills 簡報；未合併、無程式碼。 |
+| #2315、#2321、#2352 | OPEN | 略過 | 上游的 skill 評測／量測基礎建設（evals），fork 沒有對應的評測流程。 |
+| #2342、#2343、#2358、#2377、#2384、#2386 | CLOSED 或 OPEN（#2386） | 延後 | store 綁定、`--root`、team planning 文件、telemetry 揭露、`specs.store`，都建在 2.x store／root 模型上。#2384 已關閉；其餘重訪條件：維護者採用 2.0 模式或上游合併。 |
+| #2305、#2306、#2307、#2308、#2333 | MERGED | 延後 | 見 lifecycle 列。 |
+| #2328、#2365 | MERGED | 延後 | 見 router 列。 |
+| #2329 | MERGED | 延後 | 見 `1446926`。 |
+| #2345、#2346、#2366、#2367、#2368、#2369 | OPEN | 延後 | Explore 對話化、跨 repo 提案、roots 系列 4 連 PR（`[1/4]`–`[4/4]`）；尚未合併且建在 2.x 之上。重訪條件：上游合併。 |
+
+### Issue 逐筆裁決（採用 0）
+
+| Issue | 狀態 | 結論 | 說明 |
+| --- | --- | --- | --- |
+| #2299、#2313（Community Showcase）、#2383（feedback: test） | CLOSED／OPEN | 略過 | 推廣或誤送，無缺陷。 |
+| #2316、#2331、#2322、#2325、#2330、#2337、#2363、#2372 | CLOSED | 略過 | 已在上游關閉；對應修補見上表（#2316→`1446926` 延後、#2322→`2e45309` 不適用、#2331→`0671026` 不適用、#2337→`a7b03e9` 已涵蓋、#2325→#2328 延後、#2330→lifecycle 延後、#2372→`4c2da48` 不適用、#2363 屬 router／registry，隨 router 延後）。 |
+| #2303、#2304、#2310、#2323、#2334、#2335、#2336、#2339、#2340、#2341、#2344、#2348、#2349、#2350、#2351、#2353、#2355、#2357、#2359、#2371、#2375、#2376、#2378、#2379、#2381、#2385 | OPEN | 延後 | 方向性討論、探索提案或功能請求（apply 指示回傳 tasks、worktree 共用 store、直接編輯 spec、共用 schema、presets、onboarding、skills 獨立等），沒有關聯的已合併修補，多數建在 2.x 模型上。重訪條件：上游合併實作它的 PR。 |
+| #2311 | OPEN | 略過 | `init` 結尾的 completion 提示用紅字（2.2.0 回報），顏色問題不影響功能；fork 的 init 輸出沒有逐字比對過，不為它動手。重訪條件：fork 使用者回報。 |
+| #2347 | OPEN | 延後 | `validate --strict` 不會因 change 的 `.openspec.yaml` 不是合法 YAML 而失敗。可能在 fork 也存在，但未實測；沒有上游 PR。重訪條件：上游合併修補，或 fork 先補一個可重現失敗測試再做最小修正。 |
+| #2362、#2364 | OPEN | 延後 | 全域 registry 不可寫時 `init`/`update` 仍報成功、CLI JSON 區分設定遺失與損毀；前提是 2.x 的全域 registry／JSON 契約，fork 沒有。 |
+
+### 水位
+
+commit `0c737dc1`→`4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb`；PR 水位 `#2290`→`#2386`；issue 水位 `#2292`→`#2385`；日期 `2026-12-10`；`monitored` 維持 12 筆，#2290 重釘為 `02ae23a…`／open。水位只表示已讀取並有結論，延後項目仍待重看條件成立。本次審查的取捨以內容為準：判斷「fork 缺少該檔案或前提」靠檔案存在與 grep，只有上表標「讀過 diff」的項目逐行看過。
