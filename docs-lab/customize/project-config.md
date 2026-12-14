@@ -81,8 +81,7 @@ The last column is exact, so a field reaches only the steps listed there. In par
 ```yaml
 context: |
   We ship cross-platform; designs and tasks must cover Windows, macOS, and Linux
-  Tech stack: TypeScript, Node.js, Commander.js
-  We use conventional commits
+  Write change artifacts in Traditional Chinese
 ```
 
 This is planning context, not project documentation. Add a fact when it should shape every plan, like the cross-platform line above. Leave out anything the agent can learn by reading the code.
@@ -118,6 +117,10 @@ operations:
 ```
 
 During apply, the agent lints as it completes tasks. During archive, it closes with a summary.
+
+## Saving a project rule
+
+Save lasting guidance when the user explicitly asks for a project rule. Use the resolved OpenSpec root to find `openspec/config.yaml`, then check `openspec/config.yml` if the first file is absent. Preserve the existing file and its unrelated settings, or create `config.yaml` if neither file exists. If the resolved root is a shared store, confirm that the rule is meant for the entire store before editing it.
 
 ## When config.yaml isn't enough
 

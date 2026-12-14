@@ -1386,3 +1386,58 @@ fork 與上游沒有共同祖先，以「內容」比對：逐一看這些 commi
 ### 水位
 
 commit `0c737dc1`→`4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb`；PR 水位 `#2290`→`#2386`；issue 水位 `#2292`→`#2385`；日期 `2026-12-10`；`monitored` 維持 12 筆，#2290 重釘為 `02ae23a…`／open。水位只表示已讀取並有結論，延後項目仍待重看條件成立。本次審查的取捨以內容為準：判斷「fork 缺少該檔案或前提」靠檔案存在與 grep，只有上表標「讀過 diff」的項目逐行看過。
+
+## 2026-12-15：上游增量審查（commit 4c2da48..f0c26a9）
+
+### Commit 逐筆裁決（調整採用 1、延後 4、略過 11；16 個 commit 皆有結論）
+
+fork 與上游沒有共同祖先，以「內容」比對。issue 與 PR 內文只當資料讀取，沒有依其中文字行事。
+
+| 提交 | 結論 | 說明／重訪條件 |
+| --- | --- | --- |
+| `e6dd0c84`（#2392，dedicated store checkouts） | 延後 | 上游新增 `store bind`／`unbind`、checkout binding 與 root 選擇分流。fork 的 `src/core/root-selection.ts` 依 store registry 與 project pointer 選路徑，沒有 binding 層。重訪條件：維護者要讓同一 store 的多個 worktree 或 clone 同時各自寫入，並能驗收 Windows 的路徑與 store 身分檢查。 |
+| `c3dcc736`（#2398，平行 session 的 store 說明） | 延後 | 文件直接引用 #2392 的 `store bind`／`unbind` 與 dedicated checkout 行為。重訪條件：fork 採用並驗證對應 CLI 後，同步更新 `docs-lab/multi-repo/stores.md`。 |
+| `a065e508`（#2394，presets） | 延後 | 上游新增 `preset add`／`update`／`extract`、Git 來源與取用快取，並改動 config、schema 解析和 lifecycle。fork 有 project config 與 schema 解析，但沒有 `src/core/presets/` 或 lifecycle actions。重訪條件：維護者批准跨專案 presets，並確定來源、快取與 Windows 路徑的契約。 |
+| `ba2f20bb`（#2374，Version Packages） | 略過 | 2.4.0 的套件版本、changelog 與 changeset 清理屬上游發佈，fork 維持自己的 package 版本與發佈防護。 |
+| `05124771`（#2408，Changesets tag 前綴） | 略過 | 移除 `pnpm-workspace.yaml` 的 root workspace 宣告是為了還原上游 Changesets 的 `v` 前綴 tag，fork 的發佈政策無此需求。 |
+| `01ceb8fe`（#2417，config 讀取延遲載入） | 延後 | 上游已有延遲載入的 `src/cli/commands/config.ts`，可把 `path`／`list`／`get` 與驗證分開。fork 在 `src/cli/index.ts` 靜態匯入 config、update 與其他命令，單搬 `config-read.ts` 仍會載入相關依賴。重訪條件：有 fork 的啟動量測與模組載入測試，再一併處理 CLI 入口的載入路徑。 |
+| `f3909b98`（#2413，保留 project skill scope） | 略過（不適用） | 修的是 `skillsScope: project` 的保存、YAML 編輯與後續 `update` 問詢。fork 的 `init`／`update` 依本地工具與 delivery 設定安裝，沒有 `project-skills-scope.ts` 或全域／專案 scope 切換。 |
+| `2f2ca621`（#2418，保護改過的全域 skills） | 略過（不適用） | diff 以全域安裝紀錄、整個 skill 目錄的 hash 與切換計畫辨識覆寫／刪除。fork 無 `global-skills.ts`、`skill-installer.ts` 與 `update-plan.ts`；本地 `update` 的設定同步已有自己的 edited skill 保留路徑。 |
+| `d9dd5d39`（#2414，撰寫 project config 的指引） | 調整採用 | 將共用約束放在 `context` 的說明移植到 Explore skill 與 `/opsx:explore`，並把現有設定檔、保留其他設定和 shared store 編輯範圍的說明補進既有 config 指南。fork 沒有 `openspec` router，沿用 Explore 的唯讀規則；更新 skills.sh 鏡像、Explore 測試與 parity hashes。 |
+| `a04e28d4`（#2405，CI 分流與重用） | 略過 | 上游調整 merge queue、同 tree 驗證重用、測試分片及 standalone binary 矩陣。fork 有自己的 `All checks passed`、Windows gate、上游檢查與發佈邊界；本輪的待審水位不適用這種 CI 重寫。 |
+| `198a4077`（#2402，刪除舊交付與模板測試） | 略過 | 上游刪除的測試包含 provider adapters、舊 command delivery 與模板路徑／寫入契約。fork 的 `update` 仍支援 `both`／`skills`／`commands`，也保留模板與 delta 約束的回歸測試。 |
+| `bedc65de`（#2404，production dependencies） | 略過 | 上游鎖檔的 `@inquirer/core` 12.1.1 → 12.1.2 與 `skills` 1.9.0 → 1.9.1 對應 2.x 安裝鏈。fork 直接依賴 `@inquirer/core` `^11.2.1`，未宣告 `skills`，正式依賴更新走 fork 的 Dependabot 與 lockfile／Nix 驗證。 |
+| `28818247`（#2425，Version Packages） | 略過 | 上游 2.4.1 發佈與 changeset 清理。#2414 的適用部分已獨立移植。 |
+| `28c09f2a`（#2429，`actions/setup-node` 7.2.0） | 略過 | fork 目前以 SHA 釘住 7.1.0，`.github/dependabot.yml` 已追蹤 GitHub Actions 更新，由 fork 自己的 PR 驗證現有工作流程。 |
+| `57be5891`（#2432，網站依賴） | 略過 | 只更新 website 的 Fumadocs、`@types/node`、PostCSS 與網站鎖檔。fork 的網站版本與鎖檔已有差異，由 `/website` 的 Dependabot 分組處理。 |
+| `f0c26a95`（#2433，minimatch 11.0.10、skills 1.10.1、@types/node 22.20.8） | 略過（已涵蓋／不適用） | 讀過 diff（`flake.nix`、`package.json`、`pnpm-lock.yaml`）。minimatch 11.0.9→11.0.10 是 GHSA-3924-r96c-gp9w 的鎖檔修補，fork 的 `package.json` 宣告 `minimatch ^11.0.1`（鎖檔仍是 11.0.9），這項由 fork 的 Dependabot PR #9（`pnpm-lock.yaml`＋`flake.nix`）涵蓋，不搬上游鎖檔。`skills` 1.10.1：fork 沒有宣告該依賴。`@types/node` 22.20.8：fork 宣告 `^20.19.43`，對應 Node 20 的最低版本。`flake.nix` 的 hash 是上游鎖檔算出來的，fork 的 hash 由自己的 CI 重算。 |
+
+### PR 逐筆裁決（採用 0；#2414 調整採用）
+
+| PR | 狀態 | 結論 | 說明 |
+| --- | --- | --- | --- |
+| #2392、#2394、#2398 | MERGED | 延後 | 見上表 `e6dd0c84`、`a065e508`、`c3dcc736`。 |
+| #2414 | MERGED | 調整採用 | 見上表 `d9dd5d39`。 |
+| #2402、#2405、#2408、#2413、#2417、#2418、#2404、#2425、#2429、#2432、#2433 | MERGED | 略過／延後 | 見上表對應列（#2417 延後，其餘略過；#2413、#2418 不適用，#2433 已涵蓋）。 |
+| #2430、#2431 | CLOSED | 略過 | Dependabot 的 `skills`、`@types/node` 升級，已併入上游 #2433，見 `f0c26a95`。 |
+| #2403、#2415、#2416 | CLOSED（未合併） | 略過 | 上游自己放棄的 CI 分片、apply 指示、requirement 指引；沒有合併就沒有可取用的修法，#2403 的 CI 方向另見 #2405。 |
+| #2396 | CLOSED（未合併） | 略過 | stores 文件補充，已關閉；同線的 #2398 延後。 |
+| #2391 | OPEN | 略過 | 作者標明「throwaway, not for merge」的原型，內容由 #2392 取代。 |
+| #2389、#2435、#2428 | OPEN | 延後 | 上游 `docs-lab` 的 SHALL／MUST 驗證說明、project config 範例、team workflow 文件，未合併。#2435 與本輪採用的 #2414 動同一份 `project-config.md`。重訪條件：上游合併後，與 fork 的 `docs-lab` 逐段比對。 |
+| #2399、#2423 | OPEN | 延後 | #2399 把 stores／worksets 移出 beta（19 個檔含 README），#2423 重寫 `docs-lab/start` 設定指南（10 個檔），都未合併，且影響 fork 繁中 README 與 docs 的文字。重訪條件：上游合併，且維護者決定 stores／worksets 的穩定度標示。 |
+| #2427 | OPEN | 延後 | 94 個檔，Propose 階段就地編輯 spec，改動 workflow、schema（`spec-driven@2`）、`scripts/binary`，建在 2.x 模型上。重訪條件：上游合併，且維護者採用 2.0 模式。 |
+
+### Issue 逐筆裁決（採用 0）
+
+| Issue | 狀態 | 結論 | 說明 |
+| --- | --- | --- | --- |
+| #2390、#2410、#2412 | CLOSED／COMPLETED | 延後／略過 | 已在上游關閉：#2390→#2392 延後；#2410→#2418 不適用；#2412→#2413 不適用。 |
+| #2400、#2406 | CLOSED／COMPLETED | 略過 | 對應 #2402（刪測試）與 #2408（tag 前綴）。 |
+| #2424 | CLOSED／NOT_PLANNED | 略過 | 誤送的測試回饋。 |
+| #2434 | OPEN | 略過（不適用） | 回報 2.4.1 在 Windows 的 `openspec update` 刪掉專案整個 `.claude/skills`（含非 OpenSpec 的 skills），上游維護者也沒有重現（Windows 與 Linux 都測過，檔案完好）。fork 是 1.13.0，沒有把 skills 裝到 `~/.agents/skills` 的全域模式；fork 內的遞迴刪除只有兩處，`src/core/init.ts` 只刪 `WORKFLOW_TO_SKILL_DIR` 列出的 OpenSpec skill 目錄且先過 `assertPathWithin`，`src/core/legacy-cleanup.ts` 只刪偵測到的舊 OpenSpec slash command 目錄；`src/core/migration.ts` 只用 `removeDirIfEmpty`。沒有整個 skills 資料夾的刪除路徑。重訪條件：上游找到根因，且程式碼在 fork 也存在。 |
+| #2409 | OPEN | 延後 | 回報寫入 `config.yaml` 時新設定落在結尾的範例註解之後。fork 的 `src/core/github-copilot/cloud-agent.ts`（`setIn`）與 `src/commands/schema.ts`（`config.set`）同樣用 `yaml` 的 `doc.set`，行為在 fork 上應該相同但沒有實測；fork 沒有 `src/core/project-skills-scope.ts` 或 `src/core/presets/edit-yaml.ts`。只影響排版，不影響功能。重訪條件：上游合併共用 helper，或 fork 先補一個可重現的紅燈測試。 |
+| #2393、#2397、#2401、#2407、#2411、#2419、#2420、#2421、#2426、#2436 | OPEN | 延後／略過 | #2393 錯誤復原搬進 CLI、#2397 spec drift 新 skill、#2407 任務邊做邊寫、#2419–#2421 與 #2426 是上游的探索提案或方向討論；#2411 屬 presets（延後）；#2401 屬 CI（略過，見 #2405）；#2436 是 Community Showcase 推廣（略過）。沒有關聯的已合併修補。重訪條件：上游合併實作它們的 PR。 |
+
+### 水位
+
+Commit `4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb` → `f0c26a9584064f615d520e5589d070adaaaafc78`；PR 水位 `#2386`→`#2435`；issue 水位 `#2385`→`#2436`；日期 `2026-12-15`；`monitored` 維持 12 筆，現況與釘住時相同。水位只表示已讀取並有結論，延後項目仍待重看條件成立。判斷「fork 缺少該檔案或前提」靠檔案存在與 grep；只有標「讀過 diff」的項目逐行看過，其餘依 PR 的檔案清單與標題裁決。

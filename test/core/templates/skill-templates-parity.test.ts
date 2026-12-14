@@ -38,14 +38,14 @@ import {
 import { STORE_SELECTION_GUIDANCE } from '../../../src/core/templates/workflows/store-selection.js';
 
 const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
-  getExploreSkillTemplate: 'eb86fa65fa6dbf5c0eb343a03159240265cee8a7541baec6f928cf9f4ffe90bd',
+  getExploreSkillTemplate: '07f711f05722d0726956f8a2f7394d22752732ec026c94e073b5f1bf5ba73e85',
   getNewChangeSkillTemplate: 'eabd1e895c5881dcb17dcbaa3fb26098dd59e8eacb318e400820b4dc811ef781',
   getContinueChangeSkillTemplate: '8da1868fa5147aa70b46e80b2c83e2d394b130948896979dcedd3419614e7026',
   getApplyChangeSkillTemplate: '279bbc8a6649c9986dcd52fc76fdc0173bd3322d206162ea744cdff35067b91e',
   getFfChangeSkillTemplate: '6a05eff7801c9e41e2798b8d3d199a796464a40631cee1137740420589650c0e',
   getSyncSpecsSkillTemplate: 'e1bf8fc4ad32e826a47ca8c747485c38b7f63801ce01c29ed9d6144f894b9bcc',
   getOnboardSkillTemplate: '3a836faae463d88c289a1c129cb7ee556a563b7e53e1a52a4711ff152a3b51f7',
-  getOpsxExploreCommandTemplate: '2acc4036ad01709eb5355ce824f267a32071cfb29bfbfd224719758bc58037e5',
+  getOpsxExploreCommandTemplate: '8c5ee44f7a2b147b751387357bd755a3a2ce748bf515576d57e41b6b13522571',
   getOpsxNewCommandTemplate: 'f2d30e569798a4c92ba932859d6ba4e0ad10e18feccbade1cfee0957597b3463',
   getOpsxContinueCommandTemplate: 'b0b17cbdd160467806f34122bb2b064899a506100e293deb1b9ea4f1c40fde40',
   getOpsxApplyCommandTemplate: 'f6e91de365ad5a1773fe3f698593f2ec6a1055796e59f8b0aa217da3ea6a7501',
@@ -66,7 +66,7 @@ const EXPECTED_FUNCTION_HASHES: Record<string, string> = {
 };
 
 const EXPECTED_GENERATED_SKILL_CONTENT_HASHES: Record<string, string> = {
-  'openspec-explore': 'ad3b14aa2ee45c12c87bb4e08f264d5a3849f3d228c5fe2ca67908992dc2b2f8',
+  'openspec-explore': 'dad36fab5ec0e4d4f058f7f06742b09d20e8d7834ff4e9dcfd25f386f7c6ae28',
   'openspec-new-change': 'ec4529beef978e34634a6f7286fab55d68fad8fb374dceb45691d52caab33fbb',
   'openspec-continue-change': '57f6f353a50fed612eee8882f25fb1ca70d92b5fb9e83bd99f0e6325426094bb',
   'openspec-apply-change': '78dc20ecd0d1dffd612a45348d0e1c219bcefa055ae0d5852f7ef588fe0974f1',
