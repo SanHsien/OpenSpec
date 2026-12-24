@@ -24,3 +24,6 @@ overrides:
   # only (transitive via postcss); this is a statically exported site with no server
   # runtime. Remove once transitive nanoid is >=3.3.17 (check: pnpm why nanoid).
   nanoid@<3.3.17: '>=3.3.17 <4'
+  # High-severity parse5 advisory (>=7.0.0 <8.1.1). Build-time only (transitive via hast-util-raw);
+  # remove once hast-util-raw depends on parse5 >=8.1.1 (check: pnpm why parse5).
+  parse5@<8.1.1: '>=8.1.1 <9'
