@@ -1447,3 +1447,24 @@ Commit `4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb` → `f0c26a9584064f615d520e558
 - 根目錄鎖檔：`vite` 7.3.8、`esbuild` 0.28.2，`pnpm-workspace.yaml` 的安裝腳本核准跟著改成同一版。取代 Dependabot PR #10（它只改鎖檔，沒有同步核准版本）。
 - `website`：覆寫 `parse5` 到 8.1.1，網站建置通過。
 - 驗證：lint 通過；完整測試在本機滿載時有 6 個檔案逾時（10 秒上限）或暫存目錄被占用，單獨重跑這 6 個檔案與 `pnpm-workspace-config.test.ts` 共 154 項全過。
+
+## 2026-12-25：上游增量審查（commit f0c26a9..cbd4eddf）
+
+### Commit（採用 2、略過 5）
+
+| 提交 | 結論 | 說明 |
+| --- | --- | --- |
+| `53d37f23`（#2475，config 新設定的位置） | 採用 | 前次對 #2409 的延後在此結案。移植 `src/utils/edit-yaml.ts` 與兩個呼叫端（`schema init --default`、Copilot cloud agent 設定）及三份測試；`presets`、`project-skills-scope` 是 fork 沒有的 2.x 模組，不移植。維護規則：改使用者手寫的 YAML 用 `changeSettings`，不要 `doc.set` 後整份寫回。 |
+| `328b4e85`（#2454）、`cbd4eddf`（#2478） | 略過 | 把 Explore skill 拆成主檔與 `references/`，再補回拆分時漏掉的建立變更防護。fork 的 Explore 沒有拆分，原本的防護還在。 |
+| `b63cc4fb`（#2452） | 採用（部分） | `store-git` 測試不再整個換掉 `process.env`，修 Node 24.24.0 的失敗（#2451）。`config-edit` 測試是 2.x 才有。 |
+| `3a369962`（#2437）、`17acf2b9`（#2471） | 略過 | 上游社群清單。 |
+| `4f28a56a`（#2470） | 略過 | 上游發版。 |
+
+### PR 與 Issue（只看標題、狀態；未合併者不採用）
+
+- 開啟中的 PR：#2439、#2442、#2444、#2449、#2455、#2460、#2463、#2469、#2473、#2482、#2486 是文件；#2484、#2485 是拆分 Propose／Apply skill；#2476 是發版。上游合併後由 commit 審查接手。
+- 上游的相依更新 PR：#2465～#2468 由本 repo 自己的 Dependabot 處理；`brace-expansion` 本來就鎖在 5.1.4。
+- 已關閉未合併：#2450、#2464、#2474（由 #2475 取代）。
+- Issue：#2451（Node 24.24.0 的測試失敗）對應 #2452；#2477 對應 #2478；其餘是功能提案、社群清單或 2.x 專屬，不採用。
+
+水位：commit `cbd4eddfba9997ad58bdc51c69b3f1d39013a239`；PR `#2486`；issue `#2483`；`monitored` 不變。
