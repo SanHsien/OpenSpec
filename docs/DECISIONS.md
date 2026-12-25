@@ -1468,3 +1468,11 @@ Commit `4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb` → `f0c26a9584064f615d520e558
 - Issue：#2451（Node 24.24.0 的測試失敗）對應 #2452；#2477 對應 #2478；其餘是功能提案、社群清單或 2.x 專屬，不採用。
 
 水位：commit `cbd4eddfba9997ad58bdc51c69b3f1d39013a239`；PR `#2486`；issue `#2483`；`monitored` 不變。
+
+## 2026-12-25（晚）：上游 `4f1cfc7`、issue #2487、#2488
+
+- `4f1cfc7`（#2484）略過：把 Propose skill 拆成主檔與 `references/`。本 fork 的 skill 沒有拆分，理由同 #2454。
+- issue #2487（下個主版本移除 `tasks` 清單）、#2488（`apply` 後加審查步驟）：上游提案，尚未實作，不採用。
+- CodeQL action 升到 4.39.7。
+
+水位：commit `4f1cfc7be541eb04ecb11f4356d2642bdf6c9d17`；PR `#2486`；issue `#2488`。
