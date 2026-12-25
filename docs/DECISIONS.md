@@ -1476,3 +1476,9 @@ Commit `4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb` → `f0c26a9584064f615d520e558
 - CodeQL action 升到 4.39.7。
 
 水位：commit `4f1cfc7be541eb04ecb11f4356d2642bdf6c9d17`；PR `#2486`；issue `#2488`。
+
+## 2026-12-26：上游 PR #2489
+
+- #2489（開啟中）只改 `docs-lab/` 的 CLI 文件，教使用者在 monorepo 的套件目錄找既有變更。未合併，不採用；上游合併後由 commit 審查接手。讀過 diff，沒有程式改動。
+
+水位：commit `4f1cfc7be541eb04ecb11f4356d2642bdf6c9d17` 不變；PR `#2489`；issue `#2488` 不變。
