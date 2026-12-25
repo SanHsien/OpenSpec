@@ -1482,3 +1482,7 @@ Commit `4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb` → `f0c26a9584064f615d520e558
 - #2489（開啟中）只改 `docs-lab/` 的 CLI 文件，教使用者在 monorepo 的套件目錄找既有變更。未合併，不採用；上游合併後由 commit 審查接手。讀過 diff，沒有程式改動。
 
 水位：commit `4f1cfc7be541eb04ecb11f4356d2642bdf6c9d17` 不變；PR `#2489`；issue `#2488` 不變。
+
+## 2026-12-26：測試只在 Windows 跑
+
+本 repo 只維護 Windows（維護者 2026-12-22 的決定）。`ci.yml` 的測試矩陣拿掉 Linux 與 macOS，只留 `windows-pwsh`，跑的是同一個 `pnpm test`。macOS 主機常排不到，等滿 15 分鐘就讓沒有問題的提交變紅（2026-12-25 的 `24cf6f26`）。覆蓋率報告改由 Windows 上傳。lint、型別、Nix 與平台無關，照舊。同步上游時不要帶回來。
