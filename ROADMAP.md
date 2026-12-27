@@ -10,9 +10,6 @@ OpenSpec 提供 AI 開發的規格、提案、實作與歸檔工作流，本線�
 
 2026-12-15 已審查上游提交至 `f0c26a95`（16 筆）、PR 至 #2435、issue 至 #2436。下一輪從這些水位之後檢查新增項目，並依 `monitored` 清冊補審。見 [裁決記錄](docs/DECISIONS.md#2026-12-15上游增量審查commit-4c2da48f0c26a9)。
 
-| 項目 | 為什麼 | 驗收方式 | 建議執行者 | 證據 |
-| --- | --- | --- | --- | --- |
-| 修共用 `.agents/skills` symlink 時 `openspec update` 來回改寫 skill 內容（上游 issue #2232） | 中期觸發條件「上游合併修正」已成立：#2232 於 2026-11-11 以 COMPLETED 關閉，關閉它的是 #2223（`d97d7e2`，2026-11-11 合併）。但 #2223 是 `feat(skills)!` 的破壞性改版（技能只裝進單一 `.agents/skills`），本 fork 已延後、待維護者決定 skills 安裝模式（`docs/DECISIONS.md` `d97d7e2` 列），所以不能直接取上游修法；要嘛維護者先決定採用 #2223，要嘛在 fork 的 `src/core/shared-skill-target.ts` 自行修所有者推斷。本機沒有 symlink 權限，紅燈測試要在可建 symlink 的環境（例如 CI 的 Windows runner 開發人員模式或 POSIX）跑 | 先寫紅燈測試（`.agents/skills` 指向 `.claude/skills`，連跑兩次 update，檔案應相同），再修所有者推斷；測試綠；`docs/DECISIONS.md` 記下 #2232 已由 #2223 關閉與本 fork 的處理 | Claude Sonnet（採用 #2223 與否由維護者決定） | 2026-11-21 `gh issue view 2232 -R Fission-AI/OpenSpec`（CLOSED／COMPLETED，closedBy #2223）；`gh pr view 2223`（MERGED 2026-11-11T20:13:39Z）；[`docs/DECISIONS.md`](docs/DECISIONS.md) 2026-11-11 上游增量審查 |
 
 ## 中期：等條件成立再做
 | 項目 | 觸發條件 | 驗收方式 | 建議執行者 | 證據 |

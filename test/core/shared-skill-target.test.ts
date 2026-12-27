@@ -116,4 +116,43 @@ describe('resolveSharedSkillWriters', () => {
       await fs.rm(projectPath, { recursive: true, force: true });
     }
   });
+
+  it('chooses one owner when a shared skills root is a junction to another tool root', async () => {
+    const projectPath = await fs.mkdtemp(path.join(os.tmpdir(), 'openspec-junction-writer-'));
+    try {
+      const claudeSkills = path.join(projectPath, '.claude', 'skills');
+      const agentsSkills = path.join(projectPath, '.agents', 'skills');
+      await fs.mkdir(path.join(claudeSkills, 'openspec-propose'), { recursive: true });
+      await fs.writeFile(
+        path.join(claudeSkills, 'openspec-propose', 'SKILL.md'),
+        '# openspec-propose\n\nRun /opsx:propose to start.\n'
+      );
+      await fs.mkdir(path.dirname(agentsSkills), { recursive: true });
+      await fs.symlink(
+        claudeSkills,
+        agentsSkills,
+        process.platform === 'win32' ? 'junction' : 'dir'
+      );
+
+      expect(resolveSharedSkillWriters(projectPath, tools('claude', 'agents'))).toEqual(
+        new Set(['claude'])
+      );
+    } finally {
+      await fs.rm(projectPath, { recursive: true, force: true });
+    }
+  });
+
+  it('keeps independent skill roots as independent writers', async () => {
+    const projectPath = await fs.mkdtemp(path.join(os.tmpdir(), 'openspec-independent-writer-'));
+    try {
+      await fs.mkdir(path.join(projectPath, '.claude', 'skills'), { recursive: true });
+      await fs.mkdir(path.join(projectPath, '.agents', 'skills'), { recursive: true });
+
+      expect(resolveSharedSkillWriters(projectPath, tools('claude', 'agents'))).toEqual(
+        new Set(['claude', 'agents'])
+      );
+    } finally {
+      await fs.rm(projectPath, { recursive: true, force: true });
+    }
+  });
 });

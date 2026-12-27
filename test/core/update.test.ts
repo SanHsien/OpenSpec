@@ -1103,6 +1103,35 @@ metadata:
       );
       expect(updatedSkill).toContain('name: openspec-explore');
     });
+
+    it('should keep junctioned shared skills byte-stable across repeated updates', async () => {
+      await new InitCommand({ tools: 'claude', force: true }).execute(testDir);
+
+      const claudeSkills = path.join(testDir, '.claude', 'skills');
+      const agentsSkills = path.join(testDir, '.agents', 'skills');
+      await fs.mkdir(path.dirname(agentsSkills), { recursive: true });
+      await fs.symlink(
+        claudeSkills,
+        agentsSkills,
+        process.platform === 'win32' ? 'junction' : 'dir'
+      );
+
+      const snapshot = async (): Promise<Buffer[]> => {
+        const skillNames = (await fs.readdir(claudeSkills))
+          .filter((name) => name !== '.openspec-target')
+          .sort();
+        return Promise.all(
+          skillNames.map((name) => fs.readFile(path.join(claudeSkills, name, 'SKILL.md')))
+        );
+      };
+
+      await updateCommand.execute(testDir);
+      const first = await snapshot();
+      await updateCommand.execute(testDir);
+      const second = await snapshot();
+
+      expect(second).toEqual(first);
+    }, 30_000);
   });
 
   describe('command updates', () => {

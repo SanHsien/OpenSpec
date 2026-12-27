@@ -1035,7 +1035,7 @@ fork 額外保留的只有上游沒有的一項：`matchSupportedShell` 與未�
 | --- | --- | --- | --- |
 | #2227 | CLOSED | 已隨 #2228 採用 | 多行任務被截在第一行。 |
 | #2231 | OPEN | 略過 | 申請把 rightcommit 加進上游 Community Showcase，是上游文件內容。 |
-| #2232 | OPEN，0 則留言，沒有關聯 PR | 延後 | 回報：`.agents/skills` 是指向 `.claude/skills` 的 symlink 時，`openspec update` 每跑一次就在 `/opsx:*` 與 `/openspec-*` 之間來回改寫六個 skill。fork 有同一個 `src/core/shared-skill-target.ts`，但重現需要 symlink（本機沒有 symlink 權限，現有 symlink 測試都會 skip），回報者也自述沒有追到根因。觸發條件：上游合併修正，或有人回報在 fork 看到來回改寫；移植時要在可建 symlink 的環境先紅後綠。已列入 ROADMAP 中期表。 |
+| #2232 | CLOSED／COMPLETED（由 #2223 關閉） | 已處理 | 回報的 `.agents/skills` → `.claude/skills` linked root 會讓 `openspec update` 反覆選不同 skill writer。fork 不採用 #2223 的單一 `.agents/skills` 安裝模式，改在 `src/core/shared-skill-target.ts` 以已驗證的實體 `realpath` 合併相同 root，並優先實體真實路徑對應的 owner；缺失、無法驗證或專案外 link 保留邏輯隔離，交由既有 project-artifact guard 拒絕。新增 Windows junction 紅燈與兩次 update 位元組穩定回歸；#2223 仍維持延後，待維護者決定 2.x 安裝方向。 |
 | #2234 | OPEN | 略過 | 上游 CI 對純文件 PR 略過測試的提案；fork 的 CI 與必要檢查是自己的。 |
 
 ### 補充：`TASK_LINE_PATTERN` 照上游放寬，以及測試暫存目錄
@@ -1486,3 +1486,9 @@ Commit `4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb` → `f0c26a9584064f615d520e558
 ## 2026-12-26：測試只在 Windows 跑
 
 本 repo 只維護 Windows（維護者 2026-12-22 的決定）。`ci.yml` 的測試矩陣拿掉 Linux 與 macOS，只留 `windows-pwsh`，跑的是同一個 `pnpm test`。macOS 主機常排不到，等滿 15 分鐘就讓沒有問題的提交變紅（2026-12-25 的 `24cf6f26`）。覆蓋率報告改由 Windows 上傳。lint、型別、Nix 與平台無關，照舊。同步上游時不要帶回來。
+
+## 2026-12-27：修正 #2232 的 junction skill owner 漂移
+
+- **根因**：`resolveSharedSkillWriters` 與 `reconcileSharedSkillTargets` 原本只用設定中的邏輯目錄分組；`.agents/skills` 以 Windows NTFS junction 指向 `.claude/skills` 時，同一實體目錄被當成兩個 writer，後續 owner 推斷可在 Claude 的 `/opsx:*` 與 shared target 的 `/openspec-*` 之間漂移。
+- **決定**：只對能通過 `assertProjectArtifactPath` 的現存 root 取 `fs.realpathSync.native`，以實體路徑分組；多個邏輯路徑共用一個實體 root 時，優先設定中對應實體真實路徑的工具。缺失、無法驗證或越出專案的 root 不合併，保留既有寫入時 confinement refusal。
+- **驗收**：新增 junction owner 紅燈、獨立目錄隔離與兩次實際 `update` 位元組穩定測試；聚焦批次 3/3 通過。Windows gate 與提交 SHA 見 `REVIEW.md` 的 2026-12-27 覆核列。

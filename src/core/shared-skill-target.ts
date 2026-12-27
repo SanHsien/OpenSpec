@@ -6,9 +6,92 @@ import { resolveCommandSurfaceCapability } from './command-surface.js';
 
 const TARGET_MARKER = '.openspec-target';
 
+type SharedSkillGroup = {
+  tools: AIToolOption[];
+  physicalSkillsDir?: string;
+  logicalRoots: Set<string>;
+};
+
 /** Returns the ownership-marker path for one shared skills root. */
 function markerPath(projectPath: string, skillsDir: string): string {
   return path.join(projectPath, skillsDir, 'skills', TARGET_MARKER);
+}
+
+function normalizePathIdentity(targetPath: string): string {
+  const normalized = path.normalize(path.resolve(targetPath));
+  return process.platform === 'win32' ? normalized.toLowerCase() : normalized;
+}
+
+/**
+ * Returns the verified physical skills root, or undefined when the path is
+ * missing or cannot be proven to stay inside the project. An unverified root
+ * deliberately keeps its logical identity so the existing write-time guard
+ * still rejects it instead of allowing a link to change the confinement rule.
+ */
+function getPhysicalSkillsDir(projectPath: string, skillsDir: string): string | undefined {
+  const target = path.join(projectPath, skillsDir, 'skills');
+  try {
+    FileSystemUtils.assertProjectArtifactPath(projectPath, target);
+    return fs.realpathSync.native(target);
+  } catch {
+    return undefined;
+  }
+}
+
+function getSharedSkillGroups(projectPath: string, tools: AIToolOption[]): SharedSkillGroup[] {
+  const byRoot = new Map<string, SharedSkillGroup>();
+
+  for (const tool of tools) {
+    if (!tool.skillsDir) continue;
+    const logicalRoot = path.resolve(projectPath, tool.skillsDir, 'skills');
+    const physicalSkillsDir = getPhysicalSkillsDir(projectPath, tool.skillsDir);
+    const key = physicalSkillsDir
+      ? `physical:${normalizePathIdentity(physicalSkillsDir)}`
+      : `logical:${normalizePathIdentity(logicalRoot)}`;
+    const group = byRoot.get(key) ?? {
+      tools: [],
+      physicalSkillsDir,
+      logicalRoots: new Set<string>(),
+    };
+    group.tools.push(tool);
+    group.logicalRoots.add(normalizePathIdentity(logicalRoot));
+    byRoot.set(key, group);
+  }
+
+  return [...byRoot.values()];
+}
+
+function sortTools(tools: AIToolOption[]): AIToolOption[] {
+  return [...tools].sort(
+    (left, right) => AI_TOOLS.indexOf(left) - AI_TOOLS.indexOf(right)
+  );
+}
+
+/**
+ * When multiple logical roots resolve to one physical directory, the tool
+ * whose configured path is the real path is the established physical owner.
+ * This avoids letting a junction alias win merely because it is listed later.
+ */
+function getPhysicalOwnerCandidates(
+  projectPath: string,
+  group: SharedSkillGroup
+): AIToolOption[] {
+  if (!group.physicalSkillsDir || group.logicalRoots.size < 2) return [];
+  const physicalIdentity = normalizePathIdentity(group.physicalSkillsDir);
+  return sortTools(group.tools).filter(
+    (tool) =>
+      tool.skillsDir !== undefined &&
+      normalizePathIdentity(path.join(projectPath, tool.skillsDir, 'skills')) === physicalIdentity
+  );
+}
+
+function getRepresentativeSkillsDir(
+  projectPath: string,
+  group: SharedSkillGroup
+): string {
+  return (
+    getPhysicalOwnerCandidates(projectPath, group)[0] ?? sortTools(group.tools)[0]
+  ).skillsDir!;
 }
 
 /** Reads a valid-looking marker value without letting linked roots escape. */
@@ -90,20 +173,10 @@ export function resolveSharedSkillWriters(
   projectPath: string,
   tools: AIToolOption[]
 ): Set<string> {
-  const byRoot = new Map<string, AIToolOption[]>();
   const writers = new Set<string>();
 
-  for (const tool of tools) {
-    if (!tool.skillsDir) continue;
-    const group = byRoot.get(tool.skillsDir) ?? [];
-    group.push(tool);
-    byRoot.set(tool.skillsDir, group);
-  }
-
-  for (const [root, unsortedGroup] of byRoot) {
-    const group = [...unsortedGroup].sort(
-      (left, right) => AI_TOOLS.indexOf(left) - AI_TOOLS.indexOf(right)
-    );
+  for (const rootGroup of getSharedSkillGroups(projectPath, tools)) {
+    const group = sortTools(rootGroup.tools);
     if (group.length === 1) {
       writers.add(group[0].value);
       continue;
@@ -113,13 +186,18 @@ export function resolveSharedSkillWriters(
       (tool) => resolveCommandSurfaceCapability(tool.value) !== 'adapter-backed'
     );
     const preferredPool = skillsNative.length > 0 ? skillsNative : group;
+    const physicalOwnerCandidates = getPhysicalOwnerCandidates(projectPath, rootGroup);
+    const establishedOwnerPool = physicalOwnerCandidates.length > 0
+      ? physicalOwnerCandidates
+      : preferredPool;
+    const root = getRepresentativeSkillsDir(projectPath, rootGroup);
     const marked = readSharedSkillTarget(projectPath, root);
     const inferred = inferSharedSkillTarget(projectPath, root);
     const owner =
       preferredPool.find((tool) => tool.value === marked) ??
       preferredPool.find((tool) => tool.value === inferred) ??
       (hasCurrentSkills(projectPath, root)
-        ? preferredPool.find((tool) => tool.value === 'agents')
+        ? establishedOwnerPool.find((tool) => tool.value === 'agents') ?? establishedOwnerPool[0]
         : undefined) ??
       preferredPool.find((tool) => tool.value === 'codex') ??
       preferredPool[0];
@@ -139,22 +217,15 @@ export function reconcileSharedSkillTargets(
   projectPath: string,
   tools: AIToolOption[]
 ): AIToolOption[] {
-  const byRoot = new Map<string, AIToolOption[]>();
-  for (const tool of tools) {
-    if (!tool.skillsDir) continue;
-    const group = byRoot.get(tool.skillsDir) ?? [];
-    group.push(tool);
-    byRoot.set(tool.skillsDir, group);
-  }
-
   const reconciled: AIToolOption[] = [];
-  for (const group of byRoot.values()) {
+  for (const rootGroup of getSharedSkillGroups(projectPath, tools)) {
+    const group = rootGroup.tools;
     if (group.length === 1) {
       reconciled.push(group[0]);
       continue;
     }
 
-    const root = group[0].skillsDir!;
+    const root = getRepresentativeSkillsDir(projectPath, rootGroup);
     const marked = readSharedSkillTarget(projectPath, root);
     const markedTool = group.find((tool) => tool.value === marked);
     if (markedTool) {
@@ -182,7 +253,10 @@ export function reconcileSharedSkillTargets(
     // An unmarked canonical tree predates Codex's move into `.agents`; keep
     // that established agents target instead of overwriting it from `.codex`.
     if (hasCurrentSkills(projectPath, root)) {
-      reconciled.push(group.find((tool) => tool.value === 'agents') ?? group[0]);
+      const physicalOwner = getPhysicalOwnerCandidates(projectPath, rootGroup)[0];
+      reconciled.push(
+        physicalOwner ?? group.find((tool) => tool.value === 'agents') ?? group[0]
+      );
       continue;
     }
 
