@@ -1492,3 +1492,15 @@ Commit `4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb` → `f0c26a9584064f615d520e558
 - **根因**：`resolveSharedSkillWriters` 與 `reconcileSharedSkillTargets` 原本只用設定中的邏輯目錄分組；`.agents/skills` 以 Windows NTFS junction 指向 `.claude/skills` 時，同一實體目錄被當成兩個 writer，後續 owner 推斷可在 Claude 的 `/opsx:*` 與 shared target 的 `/openspec-*` 之間漂移。
 - **決定**：只對能通過 `assertProjectArtifactPath` 的現存 root 取 `fs.realpathSync.native`，以實體路徑分組；多個邏輯路徑共用一個實體 root 時，優先設定中對應實體真實路徑的工具。缺失、無法驗證或越出專案的 root 不合併，保留既有寫入時 confinement refusal。
 - **驗收**：新增 junction owner 紅燈、獨立目錄隔離與兩次實際 `update` 位元組穩定測試；聚焦批次 3/3 通過。Windows gate 與提交 SHA 見 `REVIEW.md` 的 2026-12-27 覆核列。
+
+## 2026-12-28 上游增量審查
+
+核對 [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec/compare/4f1cfc7...148663ae) 的兩個提交與近期提案。這批不複製上游程式碼。
+
+| 來源 | 判斷 |
+| --- | --- |
+| `33d82e12`，PR #2485 | 延後。縮短 Apply 並由 CLI 指定工作檔案，連帶影響指令輸出、模板和技能產物。待本線評估整組 Apply 的工作檔案契約再處理，不能只同步生成檔。 |
+| `148663ae`，PR #2495 | 歸檔上述變更。未採用其實作，本線不另建完成紀錄。 |
+| PR #2490、#2494 | 仍開放，僅改上游 docs-lab 的探索教學、團隊需求衝突指南與導覽。待上游合併後按文件差異重審。 |
+| Issue #2491 | 上游指向 skills 套件引入的 tar。核對本分支 package.json 與 pnpm-lock.yaml，沒有該依賴鏈，這次不新增套件。 |
+| Issue #2493 | 社群展示投稿，不納入 Windows 維護版本。 |

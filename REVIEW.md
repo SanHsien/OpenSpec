@@ -76,3 +76,7 @@
 | C5 | 中 | `.agents/skills` 以 Windows NTFS junction 指向 `.claude/skills` 時，原本依邏輯目錄分組會讓同一實體 root 出現兩個 skill writer，`openspec update` 可能在 Claude 與 shared target 的 invocation 內容間漂移 | 已修 `eb0f60de`（2026-12-27）：`shared-skill-target.ts` 先以受 project-artifact guard 保護的 `realpath` 分組，再以實體真實路徑對應的工具穩定選 owner；無法驗證或專案外 root 不合併，保留既有拒絕邊界。測試：`shared-skill-target.test.ts` junction／獨立 root；`update.test.ts` 建立 junction、實際執行兩次 update 並逐位元組比較。 |
 
 驗收證據：聚焦批次 3/3 通過；`pnpm exec tsc --noEmit` exit 0；`git diff --check` exit 0；`pwsh -NoProfile -File tools/dev_check.ps1` 的維護測試、連結檢查與 fork hygiene 通過，但在 upstream baseline watermark 以 exit 1 停止（baseline 後新增 2 commits、3 PR、2 issues，未改動）。完整受影響測試 165 項中 162 項通過，3 項為既有 10 秒 timeout／暫存目錄 `ENOTEMPTY`，不是本次新增案例。驗收 logs 保留於 `$env:TEMP`：`openspec-fleet20-junction-red.log`、`openspec-fleet20-shared-red.log`、`openspec-fleet20-focused-green-2.log`、`openspec-fleet20-affected-full.log`、`openspec-fleet20-precommit.log`、`openspec-fleet20-dev-check.log`。
+
+### 2026-12-28 整合覆核
+
+核對 `eb0f60de` 的 junction 案例。連續執行兩次更新後逐檔比對技能內容，也檢查未共用的目錄各自寫入。第一次整批執行未通過的三個案例，依原本的 10 秒上限單獨重跑，明確指定 agents 的案例與 SourceCraft 兩種投遞模式均通過。上游的兩筆提交、三個 PR、兩個 issue 已另記於 [裁決記錄](docs/DECISIONS.md)。
