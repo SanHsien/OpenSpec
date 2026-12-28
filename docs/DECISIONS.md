@@ -1492,6 +1492,7 @@ Commit `4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb` → `f0c26a9584064f615d520e558
 - **根因**：`resolveSharedSkillWriters` 與 `reconcileSharedSkillTargets` 原本只用設定中的邏輯目錄分組；`.agents/skills` 以 Windows NTFS junction 指向 `.claude/skills` 時，同一實體目錄被當成兩個 writer，後續 owner 推斷可在 Claude 的 `/opsx:*` 與 shared target 的 `/openspec-*` 之間漂移。
 - **決定**：只對能通過 `assertProjectArtifactPath` 的現存 root 取 `fs.realpathSync.native`，以實體路徑分組；多個邏輯路徑共用一個實體 root 時，優先設定中對應實體真實路徑的工具。缺失、無法驗證或越出專案的 root 不合併，保留既有寫入時 confinement refusal。
 - **驗收**：新增 junction owner 紅燈、獨立目錄隔離與兩次實際 `update` 位元組穩定測試；聚焦批次 3/3 通過。Windows gate 與提交 SHA 見 `REVIEW.md` 的 2026-12-27 覆核列。
+- **2026-12-28 補修**：判斷實體擁有者時，專案路徑沒有先展開就拿去和展開後的技能目錄比較；專案本身是連結，或路徑是 Windows 短檔名（GitHub runner 的 `RUNNER~1`）時會認錯擁有者，main 的 CI 因此失敗。改為先展開專案路徑，並新增「從連結開啟專案」的測試（未修時失敗）。
 
 ## 2026-12-28 上游增量審查
 

@@ -142,6 +142,30 @@ describe('resolveSharedSkillWriters', () => {
     }
   });
 
+  it('recognizes the physical owner when the project itself is opened through a link', async () => {
+    const workspace = await fs.mkdtemp(path.join(os.tmpdir(), 'openspec-linked-project-'));
+    try {
+      const linkType = process.platform === 'win32' ? 'junction' : 'dir';
+      const realProject = path.join(workspace, 'real');
+      const linkedProject = path.join(workspace, 'linked');
+      const claudeSkills = path.join(realProject, '.claude', 'skills');
+      await fs.mkdir(path.join(claudeSkills, 'openspec-propose'), { recursive: true });
+      await fs.writeFile(
+        path.join(claudeSkills, 'openspec-propose', 'SKILL.md'),
+        '# openspec-propose\n\nRun /opsx:propose to start.\n'
+      );
+      await fs.mkdir(path.join(realProject, '.agents'), { recursive: true });
+      await fs.symlink(claudeSkills, path.join(realProject, '.agents', 'skills'), linkType);
+      await fs.symlink(realProject, linkedProject, linkType);
+
+      expect(resolveSharedSkillWriters(linkedProject, tools('claude', 'agents'))).toEqual(
+        new Set(['claude'])
+      );
+    } finally {
+      await fs.rm(workspace, { recursive: true, force: true });
+    }
+  });
+
   it('keeps independent skill roots as independent writers', async () => {
     const projectPath = await fs.mkdtemp(path.join(os.tmpdir(), 'openspec-independent-writer-'));
     try {

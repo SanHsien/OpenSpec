@@ -78,10 +78,13 @@ function getPhysicalOwnerCandidates(
 ): AIToolOption[] {
   if (!group.physicalSkillsDir || group.logicalRoots.size < 2) return [];
   const physicalIdentity = normalizePathIdentity(group.physicalSkillsDir);
+  // The project path can itself be a link or a Windows 8.3 short name, so resolve it
+  // before comparing with the already resolved skills root.
+  const physicalProject = fs.realpathSync.native(projectPath);
   return sortTools(group.tools).filter(
     (tool) =>
       tool.skillsDir !== undefined &&
-      normalizePathIdentity(path.join(projectPath, tool.skillsDir, 'skills')) === physicalIdentity
+      normalizePathIdentity(path.join(physicalProject, tool.skillsDir, 'skills')) === physicalIdentity
   );
 }
 
