@@ -1571,3 +1571,9 @@ Commit `4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb` → `f0c26a9584064f615d520e558
 15 筆 commit、13 筆 PR、3 筆 issue 均已留下結論，採用數為 0；12 筆既有 `monitored` 項目維持原釘選。完成審查後才把 `tools/upstream_baseline.json` 推進至 commit `7c853de7`、PR `#2512`、issue `#2513`，日期為 2026-12-29。沒有用提高水位來隱藏未評估紀錄。
 
 修改後本機 `pwsh -NoProfile -File tools/dev_check.ps1` 的前四步均 exit 0（Python compile、16 個 maintainer tests、12 個 links、4 個 fork hygiene tests）；最後 watermark 因隔離的空白 `GH_CONFIG_DIR` 無法讀取 PR／issue／monitored，按契約 exit 2，整個腳本 exit 1。這不是完整綠燈證據，交由維護者在有權威 GitHub 讀取條件的 primary CI 重跑。
+
+## 2026-12-30：上游 PR #2514（延後）
+
+只改 `docs-lab/` 三份英文草稿，說明換新對話時怎麼接續 Apply。上游還沒合併，也沒有程式改動。
+
+**重審條件**：上游合併後隨 commit 審查處理。水位：PR `2512` → `2514`，commit 與 issue 不變。
