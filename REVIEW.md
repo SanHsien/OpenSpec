@@ -83,6 +83,8 @@
 
 ## 6. 2026-12-29 Windows CI gate 與上游水位覆核
 
+整合覆核（2026-12-29，`3ec8e33c`）已在可讀取公開 GitHub 水位的環境重跑 `tools/dev_check.ps1`，16 項維護測試、連結、fork hygiene、PR／issue 水位及 12 個監看項均通過。以下保留隔離環境初測結果。
+
 ### Windows CI
 
 - 提供的 run `52549199247` log 顯示 `Windows Dev Check` 的 Python 編譯、16 個維護工具測試、12 個 Markdown link 與 4 個 fork hygiene 測試均通過；真正的 exit 1 是最後的 upstream baseline watermark。registry failure fixture 的 `[CHECK_FAILED]` 不是 registry 真失敗。

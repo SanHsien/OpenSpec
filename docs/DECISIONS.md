@@ -1508,6 +1508,8 @@ Commit `4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb` → `f0c26a9584064f615d520e558
 
 ## 2026-12-29：只給上游跑的流程改成手動
 
+整合覆核（2026-12-29，`3ec8e33c`）已在可讀取公開 GitHub 水位的環境重跑 `tools/dev_check.ps1`，16 項維護測試、連結、fork hygiene、PR／issue 水位及 12 個監看項均通過。以下保留隔離環境初測結果。
+
 `release-prepare.yml` 限定上游 repository 才執行，在這裡每次推送都是略過，改成只留手動。GitHub 會依整體用量停用 fork 的 Actions（Skill_Seekers 已被停兩次），所以關掉沒有作用的自動觸發。測試與安全掃描都沒有減少。
 
 ## 2026-12-29：Windows CI watermark 與 setup-python Node24
