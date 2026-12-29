@@ -80,3 +80,20 @@
 ### 2026-12-28 整合覆核
 
 核對 `eb0f60de` 的 junction 案例。連續執行兩次更新後逐檔比對技能內容，也檢查未共用的目錄各自寫入。第一次整批執行未通過的三個案例，依原本的 10 秒上限單獨重跑，明確指定 agents 的案例與 SourceCraft 兩種投遞模式均通過。上游的兩筆提交、三個 PR、兩個 issue 已另記於 [裁決記錄](docs/DECISIONS.md)。
+
+## 6. 2026-12-29 Windows CI gate 與上游水位覆核
+
+### Windows CI
+
+- 提供的 run `52549199247` log 顯示 `Windows Dev Check` 的 Python 編譯、16 個維護工具測試、12 個 Markdown link 與 4 個 fork hygiene 測試均通過；真正的 exit 1 是最後的 upstream baseline watermark。registry failure fixture 的 `[CHECK_FAILED]` 不是 registry 真失敗。
+- `ci.yml` 的 Windows test matrix 只使用 `setup-node`，沒有 `setup-python`；提供的失敗檔只包含 `Windows Dev Check` job，沒有 Windows test job 的結果，因此不把遠端 test job 推定為綠或紅。
+- 三個使用 `setup-python` 的 Windows workflow 已改釘官方 `actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0 (Node24)`，不放寬任何 gate。
+- 修改後本機 `fleet48-openspec-dev-check.log` 的前四步均 exit 0；最後 watermark 因隔離空白 `GH_CONFIG_DIR` 沒有 GitHub 憑證而 exit 2，腳本整體 exit 1。這是外部 PR／issue 讀取 blocker，不能當成完整 Windows gate 綠燈。
+
+### 上游審查
+
+基線後的 15 筆 commit、13 筆 PR、3 筆 issue 已逐筆記錄於 `docs/DECISIONS.md`；commit tip `7c853de7`、PR `#2512`、issue `#2513`。本批採用 0 筆，12 筆 monitored item 未漂移；不搬入上游 2.x skills、presets、standalone installer、依賴或 release 內容。
+
+### 殘餘風險
+
+遠端 Windows test matrix 的本次 run 狀態仍需由維護者在 GitHub Actions 觀測；本地工作只保留 workflow 靜態檢查與 Windows gate 證據，不以缺失的遠端 job log 宣稱完整 CI 綠燈。

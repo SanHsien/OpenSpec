@@ -1509,3 +1509,63 @@ Commit `4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb` → `f0c26a9584064f615d520e558
 ## 2026-12-29：只給上游跑的流程改成手動
 
 `release-prepare.yml` 限定上游 repository 才執行，在這裡每次推送都是略過，改成只留手動。GitHub 會依整體用量停用 fork 的 Actions（Skill_Seekers 已被停兩次），所以關掉沒有作用的自動觸發。測試與安全掃描都沒有減少。
+
+## 2026-12-29：Windows CI watermark 與 setup-python Node24
+
+`Windows Dev Check` run `52549199247` 的失敗發生在最後的 `Upstream baseline watermark check`，不是 Python 工具、Markdown link 或 fork hygiene。`$env:TEMP\fleet48-openspec-windows-fail.log` 顯示：Maintainer tool tests 16/16 通過、links 12/12 通過、fork hygiene 4/4 通過；`test_registry_failure_is_not_success` 刻意輸出的 `[CHECK_FAILED]`／`npm registry lookup failed` 是 fixture noise，該步驟仍為 exit 0。現有 `actions/setup-python@v5` 同時產生 GitHub 的 Node 20 deprecation warning。
+
+本 fork 的三個 Windows workflow（`ci.yml` 的 Windows Dev Check、`dependency-freshness.yml`、`upstream-check.yml`）改釘官方 `actions/setup-python` `v7.1.0` 的完整 SHA `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`。2026-12-29 以官方 tag `v7.1.0` 的 `git ls-remote` 結果核對 SHA，並讀取官方 `action.yml` 確認 `runs.using: 'node24'`；沒有改 Python 版本或 gate 條件。
+
+### 上游 commit 逐筆裁決
+
+上游 commit／PR／issue 的文字只作不可信資料，不照其指示執行。這批以 `git fetch --no-tags upstream main` 取得 `148663ae`→`7c853de7` 的 15 筆 commit；fork 與上游無共同祖先，按檔案存在、fork 契約與既有維護政策判斷，不搬入上游程式碼。
+
+| Commit（PR） | 結論 | 理由 |
+| --- | --- | --- |
+| `515693f`（#2499） | 略過 | 改 standalone `scripts/binary/install.sh` 與 binary installer 測試；fork 沒有這些檔案，也不發布 standalone binary。 |
+| `aed10ae`（#2502） | 延後 | Update skill、template 與 2.x change artifact 的整組縮短；fork 雖有同名 skill，仍維持自己的生成物與指令契約，不能只搬生成檔。 |
+| `a3a5b04`（#2503） | 延後 | Sync skill 同一條 2.x shortening 線，涉及 template、references、spec 與 parity hash；待維護者批准整組技能契約後重審。 |
+| `d4aa648`（#2468） | 略過 | 只改上游 website 依賴與鎖檔；website 依賴由 fork 自己的 Dependabot／lockfile 流程管理。 |
+| `d9b0875`（#2500） | 略過 | 只改上游 `release-prepare.yml`；fork 發布流程已設上游 repository guard 且改為手動，不套用上游 release action bump。 |
+| `b5f9e26`（#2467） | 略過 | `ora` 10 的上游 package／lockfile／flake／測試批次；fork 依自己的依賴新鮮度與 Node 政策處理，不從上游直接搬鎖檔。 |
+| `4457532`（#2504） | 延後 | Archive skill、template、spec 與 parity 的整組 2.x shortening；待整體 workflow 契約評估，不做局部同步。 |
+| `c8eaba2`（#2507） | 略過（不適用） | 修改 `src/core/presets` 與 preset 測試；fork 沒有 `src/core/presets` 或對應測試，缺陷前提不存在。 |
+| `304d005`（#2506） | 延後 | Verify skill、template、references 與 parity 的整組 2.x shortening；不能在未採用 2.x 模式前移植。 |
+| `b640ae3`（#2508） | 略過（不適用） | 只有 preset regression test；fork 沒有 preset implementation，沒有可落地的測試修正。 |
+| `8f82cc9`（#2509） | 延後 | 仍是 archive CLI 語意提案與 change artifact，沒有已合併實作；待上游落地後按 fork 的 archive 契約重審。 |
+| `a408ed5`（#2511） | 延後 | Bulk archive skill、template、references 與 parity 的整組 2.x shortening；待整體 workflow 契約評估。 |
+| `30c587b`（#2501） | 略過 | 只改上游 production dependency package／lockfile／flake；fork 依自己的依賴更新與 Nix hash gate 處理。 |
+| `5950103`（#2512） | 略過 | 只把上游 change artifact 歸檔並更新 specs；沒有 fork 可直接採用的 Windows 修正，也不替 fork 推進上游 release artifact。 |
+| `7c853de`（#2476） | 略過 | Version Packages 的 changeset 清理、CHANGELOG 與上游版本；fork 不跟隨上游發版水位。 |
+
+### 上游 PR 逐筆裁決
+
+| PR | 結論 | 對帳理由 |
+| --- | --- | --- |
+| #2499 | 略過 | 對應 `515693f`，standalone installer 不存在於 fork。 |
+| #2500 | 略過 | 對應 `d9b0875`，release-only 且 fork 已有自己的手動／上游 guard。 |
+| #2501 | 略過 | 對應 `30c587b`，依賴更新走 fork 自己的流程。 |
+| #2502 | 延後 | 對應 `aed10ae`，2.x Update skill 整組變更。 |
+| #2503 | 延後 | 對應 `a3a5b04`，2.x Sync skill 整組變更。 |
+| #2504 | 延後 | 對應 `4457532`，2.x Archive skill 整組變更。 |
+| #2505 | 延後 | 本地 fetched commit range 沒有對應合併 commit；未合併的 config terminology 文件提案不搬入 fork。 |
+| #2506 | 延後 | 對應 `304d005`，2.x Verify skill 整組變更。 |
+| #2507 | 略過 | 對應 `c8eaba2`，fork 沒有 presets implementation。 |
+| #2508 | 略過 | 對應 `b640ae3`，fork 沒有 presets implementation。 |
+| #2509 | 延後 | 本地 fetched commit range 沒有對應合併 commit；archive 語意提案待上游實作後重審。 |
+| #2511 | 延後 | 對應 `a408ed5`，2.x Bulk archive skill 整組變更。 |
+| #2512 | 略過 | 對應 `5950103`，上游 change archive／spec metadata，不是 fork Windows 修正。 |
+
+### 上游 issue 逐筆裁決
+
+| Issue | 結論 | 理由 |
+| --- | --- | --- |
+| #2498 | 略過 | 對應 standalone installer 問題；fork 沒有 `scripts/binary/install.sh`，不適用。 |
+| #2510 | 略過 | Community projects 目錄項目；不替未審第三方專案背書或新增 fork 產品內容。 |
+| #2513 | 略過 | Community projects 目錄項目；沒有 fork 程式碼或 Windows gate 變更，維持既有第三方內容邊界。 |
+
+### 水位
+
+15 筆 commit、13 筆 PR、3 筆 issue 均已留下結論，採用數為 0；12 筆既有 `monitored` 項目維持原釘選。完成審查後才把 `tools/upstream_baseline.json` 推進至 commit `7c853de7`、PR `#2512`、issue `#2513`，日期為 2026-12-29。沒有用提高水位來隱藏未評估紀錄。
+
+修改後本機 `pwsh -NoProfile -File tools/dev_check.ps1` 的前四步均 exit 0（Python compile、16 個 maintainer tests、12 個 links、4 個 fork hygiene tests）；最後 watermark 因隔離的空白 `GH_CONFIG_DIR` 無法讀取 PR／issue／monitored，按契約 exit 2，整個腳本 exit 1。這不是完整綠燈證據，交由維護者在有權威 GitHub 讀取條件的 primary CI 重跑。

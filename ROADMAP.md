@@ -8,6 +8,8 @@ OpenSpec 提供 AI 開發的規格、提案、實作與歸檔工作流，本線�
 
 2026-12-28：共用技能目錄改由單一寫入者處理，兩次更新的內容一致。上游已審查至 `148663ae`、PR #2495、issue #2493，詳見 [裁決記錄](docs/DECISIONS.md)。
 
+2026-12-29：Windows Dev Check 的紅燈確認是 upstream watermark 未審紀錄，不是維護工具或 fork hygiene 失敗。15 筆上游 commit、13 筆 PR、3 筆 issue 已逐筆裁決；`setup-python` 在三個 Windows workflow 改釘官方 `v7.1.0` Node24 SHA，詳見 [裁決記錄](docs/DECISIONS.md) 與 [Review](REVIEW.md)。
+
 ## 近期：可以直接動手
 | 項目 | 為什麼 | 驗收方式 | 建議執行者 | 證據 |
 | --- | --- | --- | --- | --- |
