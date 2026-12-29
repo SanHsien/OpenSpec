@@ -1,8 +1,7 @@
 name: Release
 
+# Fork patch: manual only. The job below only runs upstream, so every automatic run here was skipped. See docs/DECISIONS.md, 2026-12-29.
 on:
-  push:
-    branches: [main]
   workflow_dispatch: # manually cut a beta prerelease from main
 
 # Floor for both jobs. The prepare job widens this to pull-requests: write for

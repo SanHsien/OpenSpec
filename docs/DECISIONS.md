@@ -1505,3 +1505,7 @@ Commit `4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb` → `f0c26a9584064f615d520e558
 | PR #2490、#2494 | 仍開放，僅改上游 docs-lab 的探索教學、團隊需求衝突指南與導覽。待上游合併後按文件差異重審。 |
 | Issue #2491 | 上游指向 skills 套件引入的 tar。核對本分支 package.json 與 pnpm-lock.yaml，沒有該依賴鏈，這次不新增套件。 |
 | Issue #2493 | 社群展示投稿，不納入 Windows 維護版本。 |
+
+## 2026-12-29：只給上游跑的流程改成手動
+
+`release-prepare.yml` 限定上游 repository 才執行，在這裡每次推送都是略過，改成只留手動。GitHub 會依整體用量停用 fork 的 Actions（Skill_Seekers 已被停兩次），所以關掉沒有作用的自動觸發。測試與安全掃描都沒有減少。
