@@ -144,6 +144,65 @@ describe('parseDeltaSpec', () => {
   });
 });
 
+describe('parseDeltaSpec: commented-out requirements', () => {
+  const names = (blocks: { name: string }[]) => blocks.map((b) => b.name);
+
+  it('does not remove, add, modify or rename what is inside an HTML comment', () => {
+    const plan = parseDeltaSpec(
+      [
+        '## ADDED Requirements',
+        '### Requirement: Real add',
+        '<!--',
+        '### Requirement: Hidden add',
+        '-->',
+        '## MODIFIED Requirements',
+        '<!-- later',
+        '### Requirement: Hidden modify',
+        '-->',
+        '## REMOVED Requirements',
+        '### Requirement: Real removal',
+        '<!-- Not decided yet:',
+        '### Requirement: Hidden removal',
+        '- `### Requirement: Hidden bullet`',
+        '-->',
+        '### Requirement: Second removal',
+        '## RENAMED Requirements',
+        '<!--',
+        '- FROM: `### Requirement: A`',
+        '- TO: `### Requirement: B`',
+        '-->',
+      ].join('\n')
+    );
+    expect(names(plan.added)).toEqual(['Real add']);
+    expect(plan.modified).toEqual([]);
+    expect(plan.removed).toEqual(['Real removal', 'Second removal']);
+    expect(names(plan.removedBlocks)).toEqual(['Real removal', 'Second removal']);
+    expect(plan.renamed).toEqual([]);
+  });
+
+  it('keeps headers after one-line comments, inline mentions and fenced examples', () => {
+    const plan = parseDeltaSpec(
+      [
+        '## REMOVED Requirements',
+        '<!-- note -->',
+        '### Requirement: One',
+        'The marker `<!--` opens a comment.',
+        '### Requirement: Two',
+        '```html',
+        '<!-- example',
+        '```',
+        '### Requirement: Three',
+      ].join('\n')
+    );
+    expect(plan.removed).toEqual(['One', 'Two', 'Three']);
+  });
+
+  it('treats an unclosed comment as running to end of file', () => {
+    const plan = parseDeltaSpec('## REMOVED Requirements\n### Requirement: A\n<!--\n### Requirement: B\n');
+    expect(plan.removed).toEqual(['A']);
+  });
+});
+
 describe('extractRequirementsSection (fenced code blocks)', () => {
   it('does not treat requirement headers inside fenced code blocks as real requirements', () => {
     const content = [

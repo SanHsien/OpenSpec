@@ -162,12 +162,31 @@ interface SectionBody {
 }
 
 /**
+ * Marks lines inside an HTML comment block (CommonMark type 2: `<!--` at the
+ * start of a line, up to the line holding `-->`). A comment that is never
+ * closed runs to end of file, as in the Purpose reader. A `<!--` in running
+ * text or in a fenced block does not open one, so real headers stay visible.
+ */
+function buildCommentMask(lines: string[], fenceMask: boolean[]): boolean[] {
+  let open = false;
+  return lines.map((line, i) => {
+    const starts = !open && !fenceMask[i] && /^ {0,3}<!--/.test(line);
+    if (!open && !starts) return false;
+    open = !/--!?>/.test(starts ? line.replace('<!--', '') : line);
+    return true;
+  });
+}
+
+/**
  * Parse a delta-formatted spec change file content into a DeltaPlan with raw blocks.
  */
 export function parseDeltaSpec(content: string): DeltaPlan {
   const normalized = normalizeLineEndings(content);
   const lines = normalized.split('\n');
-  const fenceMask = buildCodeFenceMask(lines);
+  const codeMask = buildCodeFenceMask(lines);
+  const commentMask = buildCommentMask(lines, codeMask);
+  // A commented-out requirement must not be applied: archive deleted it anyway.
+  const fenceMask = codeMask.map((masked, i) => masked || commentMask[i]);
   const sections = splitTopLevelSections(lines, fenceMask);
   const addedLookup = getSectionsCaseInsensitive(sections, 'ADDED Requirements');
   const modifiedLookup = getSectionsCaseInsensitive(sections, 'MODIFIED Requirements');
