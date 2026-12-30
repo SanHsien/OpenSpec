@@ -162,19 +162,22 @@ interface SectionBody {
 }
 
 /**
- * Marks lines inside an HTML comment block (CommonMark type 2: `<!--` at the
- * start of a line, up to the line holding `-->`). A comment that is never
- * closed runs to end of file, as in the Purpose reader. A `<!--` in running
- * text or in a fenced block does not open one, so real headers stay visible.
+ * Marks lines inside an HTML comment block: `<!--` at the start of a line, up
+ * to the line holding `-->`. A `<!--` in running text or in a fenced block does
+ * not open one. A comment that is never closed is not masked either: hiding
+ * every requirement after a forgotten `-->` would drop them without a warning.
  */
 function buildCommentMask(lines: string[], fenceMask: boolean[]): boolean[] {
-  let open = false;
-  return lines.map((line, i) => {
-    const starts = !open && !fenceMask[i] && /^ {0,3}<!--/.test(line);
-    if (!open && !starts) return false;
-    open = !/--!?>/.test(starts ? line.replace('<!--', '') : line);
-    return true;
-  });
+  const mask: boolean[] = new Array(lines.length).fill(false);
+  for (let i = 0; i < lines.length; i++) {
+    if (fenceMask[i] || !/^ {0,3}<!--/.test(lines[i])) continue;
+    let end = i;
+    while (end < lines.length && !/--!?>/.test(end === i ? lines[i].replace('<!--', '') : lines[end])) end++;
+    if (end === lines.length) break;
+    mask.fill(true, i, end + 1);
+    i = end;
+  }
+  return mask;
 }
 
 /**

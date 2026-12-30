@@ -197,9 +197,9 @@ describe('parseDeltaSpec: commented-out requirements', () => {
     expect(plan.removed).toEqual(['One', 'Two', 'Three']);
   });
 
-  it('treats an unclosed comment as running to end of file', () => {
+  it('still reads requirements after a comment that is never closed', () => {
     const plan = parseDeltaSpec('## REMOVED Requirements\n### Requirement: A\n<!--\n### Requirement: B\n');
-    expect(plan.removed).toEqual(['A']);
+    expect(plan.removed).toEqual(['A', 'B']);
   });
 });
 
