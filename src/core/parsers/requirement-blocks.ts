@@ -162,12 +162,34 @@ interface SectionBody {
 }
 
 /**
+ * Marks lines inside an HTML comment block: `<!--` at the start of a line, up
+ * to the line holding `-->`. A `<!--` in running text or in a fenced block does
+ * not open one. A comment that is never closed is not masked either: hiding
+ * every requirement after a forgotten `-->` would drop them without a warning.
+ */
+function buildCommentMask(lines: string[], fenceMask: boolean[]): boolean[] {
+  const mask: boolean[] = new Array(lines.length).fill(false);
+  for (let i = 0; i < lines.length; i++) {
+    if (fenceMask[i] || !/^ {0,3}<!--/.test(lines[i])) continue;
+    let end = i;
+    while (end < lines.length && !/--!?>/.test(end === i ? lines[i].replace('<!--', '') : lines[end])) end++;
+    if (end === lines.length) break;
+    mask.fill(true, i, end + 1);
+    i = end;
+  }
+  return mask;
+}
+
+/**
  * Parse a delta-formatted spec change file content into a DeltaPlan with raw blocks.
  */
 export function parseDeltaSpec(content: string): DeltaPlan {
   const normalized = normalizeLineEndings(content);
   const lines = normalized.split('\n');
-  const fenceMask = buildCodeFenceMask(lines);
+  const codeMask = buildCodeFenceMask(lines);
+  const commentMask = buildCommentMask(lines, codeMask);
+  // A commented-out requirement must not be applied: archive deleted it anyway.
+  const fenceMask = codeMask.map((masked, i) => masked || commentMask[i]);
   const sections = splitTopLevelSections(lines, fenceMask);
   const addedLookup = getSectionsCaseInsensitive(sections, 'ADDED Requirements');
   const modifiedLookup = getSectionsCaseInsensitive(sections, 'MODIFIED Requirements');
