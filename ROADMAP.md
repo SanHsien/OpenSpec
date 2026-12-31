@@ -10,6 +10,8 @@ OpenSpec 提供 AI 開發的規格、提案、實作與歸檔工作流，本線�
 
 2026-12-29：Windows Dev Check 的紅燈確認是 upstream watermark 未審紀錄，不是維護工具或 fork hygiene 失敗。15 筆上游 commit、13 筆 PR、3 筆 issue 已逐筆裁決；`setup-python` 在三個 Windows workflow 改釘官方 `v7.1.0` Node24 SHA，詳見 [裁決記錄](docs/DECISIONS.md) 與 [Review](REVIEW.md)。
 
+2026-12-31，已審查上游 1 筆提交與 2 筆 PR。最新水位為 `44db1344`、PR #2518、issue #2516，詳見[裁決紀錄](docs/DECISIONS.md)。[本線 PR #13](https://github.com/SanHsien/OpenSpec/pull/13) 的 `glob` 更新仍未合併，Windows 檢查與 Nix 檢查分別記在[覆核紀錄](REVIEW.md)。
+
 ## 近期：可以直接動手
 | 項目 | 為什麼 | 驗收方式 | 建議執行者 | 證據 |
 | --- | --- | --- | --- | --- |

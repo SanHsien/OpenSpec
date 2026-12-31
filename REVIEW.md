@@ -99,3 +99,9 @@
 ### 殘餘風險
 
 遠端 Windows test matrix 的本次 run 狀態仍需由維護者在 GitHub Actions 觀測；本地工作只保留 workflow 靜態檢查與 Windows gate 證據，不以缺失的遠端 job log 宣稱完整 CI 綠燈。
+
+## 2026-12-31 Windows Dev Check 與本線 PR #13
+
+本線基準 `ef49437889` 的嚴格檢查列出 1 筆未審提交及 2 筆未審 PR。已逐筆檢視後更新[上游水位](tools/upstream_baseline.json)，維持 `--strict`。Windows 實跑的範本一致性與情境遺漏測試合計通過 51 項。
+
+[PR #13](https://github.com/SanHsien/OpenSpec/pull/13) 只改 `package.json` 和 `pnpm-lock.yaml`。原先 Windows 維護檢查停在上游水位，另外的 Nix 檢查因鎖檔對應的雜湊不同而失敗。本次維護限 Windows，未更改 Nix 設定或放寬合併條件。`main` 仍使用 `glob` 14.0.6。
