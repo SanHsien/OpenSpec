@@ -111,3 +111,7 @@
 - 在 `282ddeb007` 上只套用 [PR #13](https://github.com/SanHsien/OpenSpec/pull/13) 的 `package.json` 與 `pnpm-lock.yaml`，逐檔比對與 `a765f98be9` 相同。使用 pnpm 10.34.5 凍結安裝，驗證 `glob` 15.0.14、建置、型別及路徑與工作區設定測試共 45 項。
 - Windows 維護檢查只在新的上游 PR #2519 停下。[記錄裁決](docs/DECISIONS.md)後重跑 `--strict` 通過，12 筆監看項目均未變動。兩份工作樹的實測也符合草稿說明。
 - 本機結果未改變 PR 的 GitHub 檢查。PR 仍待合併，未改動 Nix、未略過必要檢查，主線的 `glob` 仍為 14.0.6。Dependabot [#42](https://github.com/SanHsien/OpenSpec/security/dependabot/42) 與 [#43](https://github.com/SanHsien/OpenSpec/security/dependabot/43) 仍需正式更新。
+
+## 2027-01-01 本線 PR #13 同步鎖檔雜湊
+
+以 `3aded51d69` 整合 Dependabot 提交 `a765f98be9`，逐檔確認 `package.json`、`pnpm-lock.yaml` 與原提案相同。凍結安裝通過。舊版 Nix 檢查回報 `pnpmDeps.hash` 已過期，本次同步這個值。Windows 另有兩筆新的上游 PR，已[逐筆裁決](docs/DECISIONS.md)。[合併檢查](https://github.com/SanHsien/OpenSpec/pull/13/checks)和 GitHub 上 #42、#43 的實際修復狀態分別核對。

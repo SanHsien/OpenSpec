@@ -1614,3 +1614,12 @@ Commit `4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb` → `f0c26a9584064f615d520e558
 [PR #2519](https://github.com/Fission-AI/OpenSpec/pull/2519)（`45fb7aa2`）只修改 `docs-lab` 的團隊指南、內容索引及快速入門。草稿建議把專案內的提案和實作留在同一份工作樹，避免從另一份工作樹讀到不同進度。待上游合併後重審，本次未移植草稿。
 
 本機以同一個測試 Git 庫的兩份工作樹驗證。兩處均有同名變更，`openspec list --json` 分別讀回 1/2 及 2/2，符合各自的 `tasks.md`。此次只推進 PR 水位至 #2519，提交仍為 `44db1344`，issue 仍為 #2516。
+
+## 2027-01-01 上游 PR #2520、#2521 與 glob 15
+
+- [#2520](https://github.com/Fission-AI/OpenSpec/pull/2520)（`884db432`）只在 `docs-lab` 社群目錄加入第三方 Claude Code 外掛。等上游合併後再看文件，未安裝外掛，也未執行其程式。
+- [#2521](https://github.com/Fission-AI/OpenSpec/pull/2521)（`c3bbaa52`）提議把封存未完成工作改成必須另給 `--allow-incomplete-tasks`。目前一般輸出及 JSON 模式都接受 `--yes`。新行為會影響既有自動化和 Copilot 範本，待上游定案後連同文件、補全及範本一起審查。保留本線行為。Windows 封存測試 246 項通過、24 項略過，任務進度測試 40 項通過。
+
+兩筆 PR 仍開啟，未引入上游程式。審查水位為提交 `44db1344`、PR #2521、issue #2516。
+
+[本線 PR #13](https://github.com/SanHsien/OpenSpec/pull/13) 採用 Dependabot 提供的 glob 15.0.14 更新。鎖檔與 `a765f98be9` 相同，依[原檢查結果](https://github.com/SanHsien/OpenSpec/actions/runs/52980672081/job/164038874252)只同步 `flake.nix` 的 `pnpmDeps.hash`。保留全部合併條件。
