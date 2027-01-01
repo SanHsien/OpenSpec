@@ -1623,3 +1623,9 @@ Commit `4c2da48f1e439ebb8666a2c13c96f7252a3b1cfb` → `f0c26a9584064f615d520e558
 兩筆 PR 仍開啟，未引入上游程式。審查水位為提交 `44db1344`、PR #2521、issue #2516。
 
 [本線 PR #13](https://github.com/SanHsien/OpenSpec/pull/13) 採用 Dependabot 提供的 glob 15.0.14 更新。鎖檔與 `a765f98be9` 相同，依[原檢查結果](https://github.com/SanHsien/OpenSpec/actions/runs/52980672081/job/164038874252)只同步 `flake.nix` 的 `pnpmDeps.hash`。保留全部合併條件。
+
+## 2027-01-01 主線檢查的報告與快取
+
+[主線執行紀錄](https://github.com/SanHsien/OpenSpec/actions/runs/53098308852)顯示一般的 `pnpm test` 沒有產生 `coverage/`，上傳時找不到檔案。保留全套測試和預設輸出，另外要求 Vitest 產出 JUnit XML。報告缺檔會讓上傳失敗，實際產生的覆蓋率檔案仍另行保留。
+
+同次執行中，快取服務嘗試登入未設定的 FlakeHub。依[固定版快取動作的輸入定義](https://github.com/DeterminateSystems/magic-nix-cache-action/blob/908b263ff629f4cc17666315b7fd3ec127c6244d/action.yml)明確選用 GitHub Actions 快取。未加第三方帳號、憑證或新權限。雜湊檢查、建置、版本驗證均保留。
