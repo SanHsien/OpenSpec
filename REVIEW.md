@@ -115,3 +115,9 @@
 ## 2027-01-01 本線 PR #13 同步鎖檔雜湊
 
 以 `3aded51d69` 整合 Dependabot 提交 `a765f98be9`，逐檔確認 `package.json`、`pnpm-lock.yaml` 與原提案相同。凍結安裝通過。舊版 Nix 檢查回報 `pnpmDeps.hash` 已過期，本次同步這個值。Windows 另有兩筆新的上游 PR，已[逐筆裁決](docs/DECISIONS.md)。[合併檢查](https://github.com/SanHsien/OpenSpec/pull/13/checks)和 GitHub 上 #42、#43 的實際修復狀態分別核對。
+
+## 2027-01-01 主線驗收與 CI 註記
+
+[PR #13](https://github.com/SanHsien/OpenSpec/pull/13) 以 `9d65190bd5` 合併。Dependabot #42、#43 均已確認為 `fixed`。該次推送的 CI、Security 與 CodeQL 共 9 項通過、4 項依條件略過。另發現 Windows 測試找不到待上傳的覆蓋率檔案、快取嘗試登入 FlakeHub。兩項處理方式見[裁決紀錄](docs/DECISIONS.md)。
+
+2027-01-01 修正於 [`18ea75a06a`](https://github.com/SanHsien/OpenSpec/commit/18ea75a06a0591c1427e89a97b77da7c6954ada8)。本機用 Windows 工作流程的報告參數執行 40 項測試，逐案核對 JUnit 內的 40 筆結果，沒有失敗。維護檢查通過。
